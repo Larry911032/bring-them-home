@@ -18,5 +18,6 @@
 ## 其他
 - `lib.py`：用 Python 算出和網頁一樣的結果
 - `mkquiz.py`：重抽小測驗 `test.html` 的題目
+- `quizwalk.py`：把小測驗從頭做到尾，改了 `test.html` 或題目就跑一次
 - `photos/`：測試用的照片，都是從示範照片（CC0、CC BY 4.0）做的
 - 訓練與考試的程式在 `eval/`
