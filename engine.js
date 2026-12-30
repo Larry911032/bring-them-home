@@ -65,17 +65,20 @@ function spin(bmp, deg) {
   cx.translate(cv.width / 2, cv.height / 2); cx.rotate(deg * Math.PI / 180); cx.drawImage(bmp, -bmp.width / 2, -bmp.height / 2);
   return cv.transferToImageBitmap();
 }
+const ANIMAL = [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 88];   // 狗常被這個模型看成牛、熊、羊、馬，所以「照片裡有沒有動物」看這幾類加起來；比對用的框不受影響
 async function locate(bmp) {                          // 照片裡所有像貓狗的地方，最明顯的排第一
   const s = Math.min(288 / Math.min(bmp.width, bmp.height), 384 / Math.max(bmp.width, bmp.height));
   const w = Math.max(32, Math.round(bmp.width * s)), h = Math.max(32, Math.round(bmp.height * s));
   const cv = new OffscreenCanvas(w, h), cx = cv.getContext("2d");
   cx.drawImage(bmp, 0, 0, w, h);
   const o = await find.run({ pixel_values: tensor(cx, w, h, true) });
-  const L = o.logits.data, B = o.pred_boxes.data, q = o.logits.dims[1], k = o.logits.dims[2], out = [];
+  const L = o.logits.data, B = o.pred_boxes.data, q = o.logits.dims[1], k = o.logits.dims[2], out = []; let pet = null;
   for (let i = 0; i < q; i++) {
     let sum = 0, m = -1e9;
     for (let j = 0; j < k; j++) m = Math.max(m, L[i * k + j]);
     for (let j = 0; j < k; j++) sum += Math.exp(L[i * k + j] - m);
+    const [cx0, cy0, w0, h0] = [0, 1, 2, 3].map(j => B[i * 4 + j]), an = ANIMAL.reduce((t, c) => t + Math.exp(L[i * k + c] - m), 0) / sum;
+    if (an >= .3 && (!pet || an * w0 * h0 > pet.score)) pet = { score: an * w0 * h0, p: an, box: [cx0 - w0 / 2, cy0 - h0 / 2, cx0 + w0 / 2, cy0 + h0 / 2] };
     for (const [id, kind] of [[18, "狗"], [17, "貓"]]) {
       const p = Math.exp(L[i * k + id] - m) / sum;
       if (p < .3) continue;
@@ -83,7 +86,7 @@ async function locate(bmp) {                          // 照片裡所有像貓�
       out.push({ score: p * bw * bh, p, kind, box: [x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2] });
     }
   }
-  return out.sort((a, b) => b.score - a.score);
+  out.sort((a, b) => b.score - a.score); out.pet = pet; return out;
 }
 const size = ([a, b, c, d]) => Math.max(0, c - a) * Math.max(0, d - b);
 const lap = (p, q) => { const i = size([Math.max(p[0], q[0]), Math.max(p[1], q[1]), Math.min(p[2], q[2]), Math.min(p[3], q[3])]); return i / Math.min(size(p), size(q)); };
@@ -108,10 +111,10 @@ onmessage = async ({ data }) => {
     if (data.type === "load") return postMessage({ type: "ready" });
     let bmp = await createImageBitmap(data.blob); const t = performance.now();
     const turned = data.fixed ? 0 : await lean(bmp); if (turned) bmp = spin(bmp, turned);
-    const all = await locate(bmp), hit = all[0], box = hit ? hit.box : [0, 0, 1, 1], seen = box.map(v => Math.min(1, Math.max(0, v)));
+    const all = await locate(bmp), hit = all[0], pet = all.pet, box = hit ? hit.box : [0, 0, 1, 1], fit = b => b.map(v => Math.min(1, Math.max(0, v))), seen = fit(box);
     const emb = await embed(bmp, box), more = [];
     if (hit && data.many) for (const c of others(all)) more.push({ box: c.box.map(v => Math.min(1, Math.max(0, v))), emb: await embed(bmp, c.box) });
-    postMessage({ type: "done", id: data.id, emb, box: seen, more, turned, kind: hit?.kind || "", found: !!hit, p: hit?.p || 0, area: size(seen), lum: light(seen, bmp), ms: performance.now() - t });
+    postMessage({ type: "done", id: data.id, emb, box: seen, more, turned, kind: hit?.p >= .8 ? hit.kind : "", found: !!(hit || pet), p: Math.max(hit?.p || 0, pet?.p || 0), area: Math.max(size(seen), pet ? size(fit(pet.box)) : 0), lum: light(seen, bmp), ms: performance.now() - t });
   } catch (e) {
     postMessage({ type: "error", id: data.id, message: String(e?.message || e) });
   }

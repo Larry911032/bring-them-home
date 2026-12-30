@@ -179,7 +179,7 @@ function drawContact() {
 /* 上傳新進的貓狗：先跳到那一頁，再開始算 */
 const other = (k, want) => k && k !== want ? `AI 覺得牠比較像${k}，也可能是 AI 看錯。` : "";
 const inspect = o => [                               // 只抓得到明顯的問題，所以旁邊一直留著「重拍」
-  { ok: o.found, text: "沒有找到貓或狗" }, { ok: !o.found || o.p >= .5, text: "看不太出來是貓還是狗" },
+  { ok: o.found, text: "沒有找到貓或狗" }, { ok: !o.found || o.p >= .5, text: "看不太清楚是不是貓狗" },
   { ok: !o.found || o.area >= .12, text: "拍得太小，靠近一點" }, { ok: o.lum >= 65, text: "照片偏暗（如果牠本來就是深色，看得清楚就可以）" }];
 async function addNew(file, old) {                    // old＝重拍時要換掉照片的那一隻
   const x = old || { id: "u" + Date.now(), kind: "new", sp: want, up: true, name: "上傳-" + (news().filter(n => n.up).length + 1), sex: "不確定", fix: "不確定", age: null, date: "12/30", place: "未填", chip: "未掃描", img: [], vec: [] };
