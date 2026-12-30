@@ -35,10 +35,10 @@ nav a[aria-current=page]{background:#fff;color:#b81c11}
 .demo{background:var(--sun);color:#1b1412;font-size:14px;padding:6px max(4vw,16px)}.demo p{max-width:1240px;margin:auto}
 </style>
 <header class="band"><div class="in">
-  <div><h1>帶牠回家</h1><p>貓狗一進收容所，AI 先翻完所有走失通報，再由你決定要打給誰。</p></div>
+  <div><h1>帶牠回家</h1><p>貓狗一進收容所，AI 先翻完所有走失通報，再由你決定要打給誰。規劃先從高雄試起。</p></div>
   <nav aria-label="頁面"><a href="#shelter">收容所</a><a href="#owner">飼主通報</a><a href="#accuracy">準不準</a><a href="#about">怎麼做的</a></nav>
 </div></header>
-<div class="demo"><p>展示用原型。狗的照片是飼主公開授權的真實照片；貓的照片來自 Tzu-Yuan Lin 的公開資料集（CC BY 4.0，已裁切）；名字、性別、年齡、結紮、特徵、地點、日期、晶片和通報都是模擬的，沒有真的收容所或飼主。</p></div>
+<div class="demo"><p>展示用原型。狗的照片是飼主公開授權的真實照片；貓的照片來自 Tzu-Yuan Lin 的公開資料集（CC BY 4.0，已裁切）；名字、性別、年齡、結紮、特徵、地點、日期、晶片和通報都是模擬的，沒有真的收容所或飼主。地點用高雄的行政區當例子，和高雄市動物保護處沒有合作關係。</p></div>
 
 <style>
 .queue{background:var(--pole)}
@@ -141,7 +141,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px}input[type=chec
     <label>結紮<select id="own-fix"><option>不確定</option><option>已結紮</option><option>沒結紮</option></select></label>
     <label>年齡（歲）<input id="own-age" type="number" min="0" max="30" step="0.5" inputmode="decimal" placeholder="不清楚可以不填"></label>
     <label>走失日期<input id="own-date" type="date" value="2026-12-30" max="2026-12-30"></label>
-    <label>走失地點<input id="own-place" maxlength="40" autocomplete="off" placeholder="例如：新北市中和區"></label>
+    <label>走失地點<input id="own-place" maxlength="40" autocomplete="off" placeholder="例如：高雄市大寮區"></label>
     <label class="wide">看得到的特徵<input id="own-feat" maxlength="80" autocomplete="off" placeholder="例如：左耳缺一角、尾巴很短、四隻腳都是白的"></label>
     <label class="wide">只有你知道的特徵（不公開，領回時核對用）<input id="own-secret" maxlength="60" autocomplete="off" placeholder="例如：聽到「握手」會伸左腳"></label>
   </div>
@@ -203,9 +203,18 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
 <section id="v-about" hidden><div class="band"><div class="in">
   <h2>AI 縮小範圍，人做決定</h2>
   <div class="steps"><div><b>先掃晶片</b>掃得到、也聯絡得上，就直接通知飼主，不用 AI。</div><div><b>找出貓狗</b>照片橫躺就先轉正，再框出貓或狗，去掉旁邊的背景。</div><div><b>比對通報</b>把每隻變成 512 個數字，跟走失通報比，列出最像的 5 到 10 份。</div><div><b>逐項看</b>標出結紮、年齡、日期有沒有矛盾，再把飼主寫的特徵變成清單，由人一項一項核對。</div></div>
-  <div class="prose" style="margin-bottom:36px"><h3>有晶片，為什麼還需要這個？</h3>
-    <p><b>全國的遺失啟事，要有晶片才登得上去。</b>農業部公開的寵物遺失啟事，2026/12/30 有 1,025 筆，每一筆都有晶片號碼。有些縣市另外有自己的協尋網，沒晶片也能登記。高雄市過去 13 個月有 136 筆貓狗走失，其中 85 筆沒有填晶片號碼，115 筆有照片。</p>
-    <p>而進收容所的貓狗，很多掃不到晶片。臺中市公告的 2026/12/17 到 12/30，民眾撿到送來的 62 隻裡，58 隻沒有晶片紀錄。這是一個縣市兩週的資料，不能代表全國。</p>
+  <div class="prose" style="margin-bottom:36px"><h3>走失通報從哪裡來？</h3>
+    <ul>
+      <li><b>高雄市動物保護處的協尋網。</b>沒有晶片也能登記。過去 13 個月有 136 筆貓狗走失，115 筆有照片，85 筆沒有填晶片號碼。</li>
+      <li><b>飼主直接在這裡通報。</b>已經做好的協尋海報，整張丟進來就可以。</li>
+      <li><b>農業部的寵物遺失啟事。</b>全國都有，但要有晶片才登得上去。2026/12/30 有 1,025 筆，每一筆都有晶片號碼。</li>
+    </ul>
+    <p>這是規劃。原型裡的通報都是模擬的，還沒有接上這些來源。</p>
+    <h3>為什麼先從高雄開始？</h3>
+    <p>走失的登記和兩個公立收容所，都是高雄市動物保護處在管，資料在同一個單位手上，要談也只要找一個單位。我們 2026/12/30 查了六都的官網，還在用、沒有晶片也能登記的線上協尋名單，只在高雄看到。那裡一個月大約 10 筆貓狗走失，量不大，適合先試。</p>
+    <p>有效再推到其他縣市。換地方要準備兩件事：當地走失通報的來源，還有用當地收容所的貓狗，重新調過「很像」的標準。</p>
+    <h3>有晶片，為什麼還需要這個？</h3>
+    <p>進收容所的貓狗，很多掃不到晶片。臺中市公告的 2026/12/17 到 12/30，民眾撿到送來的 62 隻裡，58 隻沒有晶片紀錄。這是一個縣市兩週的資料，不能代表全國。</p>
     <p><b>收容所也在找飼主，但時間很短。</b>農業部公開的認領養資料，2026/12/30 有 112 隻貓狗的備註寫著還在協尋飼主：臺北市 55 隻、高雄市 40 隻、新北市 17 隻。臺北市寫了期限的 52 隻裡，48 隻剛好是 7 天，過了就開放認養。我們的工具就是用在這段時間：貓狗一進來，馬上跟走失通報比一次。</p>
     <p>沒有晶片，就要靠飼主自己看到公告。2020 年有一隻米格魯在五股被送進收容所，沒有晶片，公告 7 天沒人認領後被認養到台東，飼主後來才<a href="https://www.apatw.org/project-article/11920">在臉書上看到牠</a>。</p>
     <p>農業部統計，2025 年全國因捕捉或民眾撿到而入所的貓狗有 25,208 隻，由飼主領回的有 2,906 隻，約 11.5%（我們用月報細項加總）。其餘的有多少是走失的，沒有官方統計，所以我們不會說牠們都是走丟的。</p></div>
@@ -222,6 +231,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
     <tr><td>走失與收容的統計數字</td><td>農業部 2026「<a href="https://data.gov.tw/dataset/77682">寵物遺失啟事</a>」「<a href="https://data.gov.tw/dataset/85903">動物認領養</a>」「<a href="https://data.gov.tw/dataset/73396">全國公立動物收容所收容處理情形統計表（細項）</a>」。此開放資料依政府資料開放授權條款進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。條款：<a href="https://data.gov.tw/license">data.gov.tw/license</a></td></tr>
     <tr><td>高雄市的走失與拾獲登記</td><td>高雄市動物保護處<a href="https://livestock.kcg.gov.tw/PickupSearchC001120.aspx?appname=PickupSearchC001120">失蹤查詢、拾獲查詢</a>，依該網站的<a href="https://livestock.kcg.gov.tw/Others/ZiliaoKaifang.htm">資料開放宣告</a>使用。只拿來統計和測試，沒有放上照片，也沒有保存姓名和電話</td></tr>
     <tr><td>臺中市的入所資料</td><td>臺中市動物保護防疫處<a href="https://www.animal.taichung.gov.tw/1521448/1521481/1521494">公告</a></td></tr>
+    <tr><td>算距離用的各區中心點</td><td>內政部國土測繪中心「<a href="https://data.gov.tw/dataset/7441">鄉鎮市區界線(TWD97經緯度)</a>」，政府資料開放授權條款第 1 版，取自 taiwan-atlas 2021.9.20（MIT），中心點由我們計算</td></tr>
     <tr><td>字型</td><td>Noto Sans TC，SIL OFL 1.1</td></tr>
   </tbody></table></div>
   <div class="prose" style="margin-top:20px"><p>這個原型的程式、模型訓練與文字主要由 AI（Claude）製作，題目方向與取捨由參賽者決定。貓的照片出自公開授權的資料集，作者說明大多拍自雙北的收容所；除此之外，沒有放任何收容所或飼主的照片。</p><p>你上傳的照片在自己的瀏覽器裡計算，不會存起來，也不會傳出去。</p></div>
