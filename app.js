@@ -12,7 +12,7 @@ const dec = b => { const t = atob(b), a = new Float32Array(t.length); let n = 0;
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 const sim = (a, b) => Math.max(...a.vec.flatMap(x => b.vec.map(y => dot(x, y))));
 const pics = {};                                      // 照片拼在 photos-0.jpg 等大圖裡，位置記在 photos.json
-const src = n => pics[n] || (/[:/]/.test(n) ? n : "data:image/gif;base64,R0lGODlhAQABAAAAACw=");
+const src = n => pics[n] || (/[:/]/.test(n) ? n : "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
 let ref = {};                                         // 不相干的狗 200 隻、貓 84 隻，用來看一隻是不是「跟誰都像」
 const strict = x => x.pen ??= Math.max(0, .5 * (ref[x.sp].vec.map(v => dot(v, x.vec[0])).sort((a, b) => b - a).slice(0, 5).reduce((a, b) => a + b, 0) / 5 - ref[x.sp].mean));  // 只會變嚴，不會變鬆
 const by = id => all.find(x => x.id === id);
@@ -266,7 +266,8 @@ function route() {
 }
 const to = h => { location.hash = h; };
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const h = a.getAttribute("href"); location.hash === h ? route() : to(h); });
-addEventListener("hashchange", route); route();
+const again = () => { route.on = false; route(); }; let moved = false;   // again＝重畫這一頁，不捲動
+addEventListener("hashchange", () => { moved = true; route(); }); route();
 
 document.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { want = b.dataset.up; redo = null; $("new-file").click(); });
 $("new-file").onchange = e => { const f = e.target.files[0]; if (f) loaded ? addNew(f, redo) : $("up-msg").textContent = "示範資料還沒載完，等幾秒再放一次。"; e.target.value = ""; };
@@ -314,15 +315,15 @@ function drawHome() {                                 // 首頁的圖：用示�
   try {
     const [d, n, p, f] = await Promise.all(["data.json", "notes.json", "photos.json", "ref.json"].map(u => fetch(u).then(r => r.json())));
     ref = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, { mean: v.mean, vec: v.emb.map(dec) }]));
-    all = d.map(x => { const o = { ...x, vec: x.emb.map(dec) }; return x.first ? { ...o, good: { img: x.img, vec: o.vec }, img: [x.first.img], vec: [dec(x.first.emb)] } : o; }); notes = n;
+    all = d.map(x => { const o = { ...x, vec: x.emb.map(dec) }; return x.first ? { ...o, good: { img: x.img, vec: o.vec }, img: [x.first.img], vec: [dec(x.first.emb)] } : o; }); notes = n; loaded = true; again();
     const where = i => p.find(x => x.name === i)?.sheet, home = [...new Set([by("o0").img[0], "n0", ...match(by("n0"), reports(by("n0")).filter(r => sameSex(by("n0"), r))).flatMap(t => t.r.img)].map(where))].filter(i => i != null);
     const FORM = ["own-sp", "own-name", "own-sex", "own-fix", "own-age", "own-date", "own-place", "own-feat", "own-secret"], hot = window.claude?.hot, demo = o => Object.fromEntries(Object.entries(o).filter(([k]) => /^n\d+(r\d+)?$/.test(k)));
     hot?.snapshot?.(() => ({ done: demo(S.done), seen: demo(S.seen), no: demo(S.no), shot: S.shot, at: location.hash, form: Object.fromEntries(FORM.map(i => [i, $(i).value])) }));
-    const back = s => { for (const k in s?.shot || {}) reshoot(by(k)); for (const k of ["done", "seen", "no"]) if (s?.[k]) S[k] = s[k]; for (const i of FORM) if (s?.form?.[i]) $(i).value = s.form[i]; loaded = true; if (s?.at && s.at !== location.hash && /^#(shelter|owner|accuracy|about|home)/.test(s.at)) location.hash = s.at; else { route.on = false; route(); } };
-    await Promise.all(home.map(i => cut(p, i))); drawHome();
+    const back = s => { if (!s || !Object.keys(s).length) return; for (const k in s.shot || {}) reshoot(by(k)); for (const k of ["done", "seen", "no"]) if (s[k]) S[k] = { ...s[k], ...S[k] }; if (!moved) { for (const i of FORM) if (s.form?.[i]) $(i).value = s.form[i]; if (s.at && s.at !== location.hash && /^#(shelter|owner|accuracy|about|home)/.test(s.at)) return to(s.at); } again(); };   // 網頁更新時接回剛才的進度；已經自己點過就不跳頁
+    await Promise.all(home.map(i => cut(p, i))); drawHome(); again();
     hot?.ready ? hot.ready(back) : back(hot?.data);
-    for (let i = 0; i < 12; i++) if (!home.includes(i)) { await cut(p, i); if ([1, 6, 7].includes(i)) { route.on = false; route(); } }
-    route.on = false; route();
+    for (let i = 0; i < 12; i++) if (!home.includes(i)) { await cut(p, i); if ([1, 6, 7].includes(i)) again(); }
+    again();
   } catch (e) { $("up-msg").textContent = $("verdict").textContent = "示範資料沒有載入，請重新整理。"; }
   try { sample = await window.claude?.use?.("sample"); canSee = !!sample && !!(await sample.limits()).images; if (canSee && view === "check") drawCheck(); } catch { }
 })();
