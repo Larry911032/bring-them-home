@@ -38,9 +38,9 @@ header a{color:#fff;text-decoration:none;font-weight:700;min-height:44px;display
 .pole{background:linear-gradient(90deg,var(--pole),var(--bg) 46%,var(--bg) 54%,var(--pole));padding:26px max(4vw,16px) 34px}
 .notice{max-width:940px;margin:auto;position:relative;filter:drop-shadow(0 6px 14px #0004)}
 .notice::before{content:"";position:absolute;z-index:1;left:50%;top:-17px;width:104px;height:24px;margin-left:-52px;background:#e9dfb4d9;transform:rotate(-2deg)}
-.sheet{background:#fff;color:#1c1b1a}.sheet .top{background:#d3261a;color:#fff;text-align:center;font-weight:900;font-size:clamp(34px,7vw,64px);letter-spacing:.3em;text-indent:.3em;line-height:1.5}
+.sheet{background:#fff;color:#1c1b1a}.sheet .top{background:#d3261a;color:#fff;text-align:center;font-weight:900;font-size:clamp(30px,4.6vw,48px);letter-spacing:.3em;text-indent:.3em;line-height:1.5}
 .sheet .mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}
-.sheet .mid img{width:100%;aspect-ratio:1/1.05;object-fit:cover;object-position:50% 25%;background:#ddd}
+.sheet .mid img{width:100%;height:clamp(200px,40vh,430px);height:clamp(200px,40svh,430px);object-fit:cover;object-position:50% 22%;background:#ddd}
 .sheet .say{padding:clamp(16px,3.4vw,44px)}.sheet h1{font-size:clamp(28px,5.4vw,56px);font-weight:900;line-height:1.15}.sheet .say p{margin-top:12px;font-size:clamp(16px,1.9vw,20px)}
 .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .tabs a{background:var(--sun);color:#1c1b1a;text-decoration:none;padding:18px 16px 20px;border-top:3px dashed #1c1b1a;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
@@ -48,7 +48,7 @@ header a{color:#fff;text-decoration:none;font-weight:700;min-height:44px;display
 .stripe{height:14px;background:repeating-linear-gradient(-45deg,#ffd21f 0 18px,#1c1b1a 18px 36px)}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:20px;padding:0;list-style:none;counter-reset:s}.how li{counter-increment:s}
 .how h3::before{content:counter(s) ". "}.how .pic{display:flex;gap:6px;height:150px;margin-bottom:12px;background:var(--pole);padding:10px;justify-content:center}.how .pic img{height:100%;width:auto;object-fit:cover;flex:0 1 auto}.how .pic.many img{flex:1 1 0;width:0}
-@media(max-width:600px){.sheet .mid{grid-template-columns:minmax(0,1fr)}.sheet .mid img{aspect-ratio:1.85;object-position:50% 40%}.sheet .say{padding:14px 18px 20px}.sheet .top{font-size:30px}.tabs{grid-template-columns:minmax(0,1fr)}.tabs a{padding:14px 18px 16px}.tabs a+a{border-left:0}.tabs b{font-size:23px}.how{grid-template-columns:minmax(0,1fr);gap:22px}.how .pic{height:120px}}
+@media(max-width:600px){.sheet .mid{grid-template-columns:minmax(0,1fr)}.sheet .mid img{height:clamp(130px,26vh,230px);height:clamp(130px,26svh,230px);object-position:50% 40%}.sheet .say{padding:14px 18px 20px}.sheet .top{font-size:30px}.tabs{grid-template-columns:minmax(0,1fr)}.tabs a{padding:14px 18px 16px}.tabs a+a{border-left:0}.tabs b{font-size:23px}.how{grid-template-columns:minmax(0,1fr);gap:22px}.how .pic{height:120px}}
 </style>
 <header><div class="in"><a class="brand" href="#home">帶牠回家</a><a class="wide" href="#accuracy">準不準</a><a class="wide" href="#about">怎麼做的</a></div></header>
 <p class="demo">示範用，貓狗的資料都是模擬的。<a href="#about">詳細</a></p>
