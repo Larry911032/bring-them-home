@@ -2,9 +2,9 @@
 importScripts("ort/ort.wasm.min.js");
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = new URL("ort/", self.location.href).href;
-let find, reid;
+let find, reid, side;
 const parts = [["model/find.bin"], ["model/reid-0.bin", "model/reid-1.bin", "model/reid-2.bin"]];
-const TOTAL = 59164758;
+const TOTAL = 14935877;
 async function load() {
   let got = 0;
   const grab = async (urls) => {
@@ -25,6 +25,7 @@ async function load() {
   const opt = { executionProviders: ["wasm"] };
   find = await ort.InferenceSession.create(await grab(parts[0]), opt);
   reid = await ort.InferenceSession.create(await grab(parts[1]), opt);
+  side = await fetch("model/turn.bin").then(r => r.ok ? r.arrayBuffer() : null).then(b => b && new Float32Array(b)).catch(() => null);
 }
 const MEAN = [.485, .456, .406], STD = [.229, .224, .225];
 function tensor(ctx, w, h, norm) {
@@ -35,14 +36,42 @@ function tensor(ctx, w, h, norm) {
   }
   return new ort.Tensor("float32", a, [1, 3, h, w]);
 }
-async function locate(bmp) {
+function square(bmp, [x0, y0, x1, y1], m) {          // 裁下來（每邊多留 m），放進 224 的方形，空白補灰
+  const mx = (x1 - x0) * m, my = (y1 - y0) * m;
+  const l = Math.max(0, x0 - mx) * bmp.width, t = Math.max(0, y0 - my) * bmp.height;
+  const w = Math.min(1, x1 + mx) * bmp.width - l, h = Math.min(1, y1 + my) * bmp.height - t;
+  const s = 224 / Math.max(w, h), dw = Math.max(1, Math.round(w * s)), dh = Math.max(1, Math.round(h * s));
+  const cv = new OffscreenCanvas(224, 224), cx = cv.getContext("2d");
+  cx.fillStyle = "rgb(124,124,124)"; cx.fillRect(0, 0, 224, 224);
+  cx.imageSmoothingQuality = "high";
+  cx.drawImage(bmp, l, t, w, h, (224 - dw) >> 1, (224 - dh) >> 1, dw, dh);
+  return { image: tensor(cx, 224, 224, false) };
+}
+async function tilt(bmp) {                            // 照片目前被順時針轉了 0、90、180、270 度的機率
+  const o = await reid.run(square(bmp, [0, 0, 1, 1], 0), ["emb", "patch"]), P = o.patch.data, m = new Float32Array(384);
+  for (let i = 0; i < P.length; i++) m[i % 384] += P[i];
+  const n = Math.hypot(...m), f = [...o.emb.data, ...m.map(v => v / n), 1], k = f.length;
+  const z = [0, 1, 2, 3].map(c => f.reduce((s, v, i) => s + v * side[c * k + i], 0)), top = Math.max(...z), e = z.map(v => Math.exp(v - top)), sum = e.reduce((a, b) => a + b);
+  return e.map(v => v / sum);
+}
+const SURE = .5;
+async function lean(bmp) {                            // 要順時針轉幾度才會正。先猜，轉正後再看一次，兩次都同意才轉
+  if (!side) return 0;
+  const p = await tilt(bmp), k = p.indexOf(Math.max(...p)); if (!k || p[k] < SURE) return 0;
+  const deg = (4 - k) * 90; return (await tilt(spin(bmp, deg)))[0] >= SURE ? deg : 0;
+}
+function spin(bmp, deg) {
+  const q = deg % 180 !== 0, cv = new OffscreenCanvas(q ? bmp.height : bmp.width, q ? bmp.width : bmp.height), cx = cv.getContext("2d");
+  cx.translate(cv.width / 2, cv.height / 2); cx.rotate(deg * Math.PI / 180); cx.drawImage(bmp, -bmp.width / 2, -bmp.height / 2);
+  return cv.transferToImageBitmap();
+}
+async function locate(bmp) {                          // 照片裡所有像貓狗的地方，最明顯的排第一
   const s = Math.min(288 / Math.min(bmp.width, bmp.height), 384 / Math.max(bmp.width, bmp.height));
   const w = Math.max(32, Math.round(bmp.width * s)), h = Math.max(32, Math.round(bmp.height * s));
   const cv = new OffscreenCanvas(w, h), cx = cv.getContext("2d");
   cx.drawImage(bmp, 0, 0, w, h);
   const o = await find.run({ pixel_values: tensor(cx, w, h, true) });
-  const L = o.logits.data, B = o.pred_boxes.data, q = o.logits.dims[1], k = o.logits.dims[2];
-  let best = null;
+  const L = o.logits.data, B = o.pred_boxes.data, q = o.logits.dims[1], k = o.logits.dims[2], out = [];
   for (let i = 0; i < q; i++) {
     let sum = 0, m = -1e9;
     for (let j = 0; j < k; j++) m = Math.max(m, L[i * k + j]);
@@ -50,11 +79,18 @@ async function locate(bmp) {
     for (const [id, kind] of [[18, "狗"], [17, "貓"]]) {
       const p = Math.exp(L[i * k + id] - m) / sum;
       if (p < .3) continue;
-      const [x, y, bw, bh] = [0, 1, 2, 3].map(j => B[i * 4 + j]), score = p * bw * bh;
-      if (!best || score > best.score) best = { score, p, kind, box: [x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2] };
+      const [x, y, bw, bh] = [0, 1, 2, 3].map(j => B[i * 4 + j]);
+      out.push({ score: p * bw * bh, p, kind, box: [x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2] });
     }
   }
-  return best;
+  return out.sort((a, b) => b.score - a.score);
+}
+const size = ([a, b, c, d]) => Math.max(0, c - a) * Math.max(0, d - b);
+const lap = (p, q) => { const i = size([Math.max(p[0], q[0]), Math.max(p[1], q[1]), Math.min(p[2], q[2]), Math.min(p[3], q[3])]); return i / Math.min(size(p), size(q)); };
+function others(all) {                                // 海報、拼貼：同一張圖裡的其他幾隻，不重疊才算，最多 3 個
+  const out = [all[0]];
+  for (const c of all) if (out.length < 4 && c.p >= .6 && size(c.box) >= .015 && out.every(o => lap(o.box, c.box) < .3)) out.push(c);
+  return out.slice(1);
 }
 function light([x0, y0, x1, y1], bmp) {               // 動物那一塊有多亮（0–255）
   const cv = new OffscreenCanvas(64, 64), cx = cv.getContext("2d");
@@ -63,29 +99,19 @@ function light([x0, y0, x1, y1], bmp) {               // 動物那一塊有多�
   for (let i = 0; i < d.length; i += 4) s += .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
   return s / 4096;
 }
-async function embed(bmp, box) {
-  const [x0, y0, x1, y1] = box, mx = (x1 - x0) * .05, my = (y1 - y0) * .05;
-  const l = Math.max(0, x0 - mx) * bmp.width, t = Math.max(0, y0 - my) * bmp.height;
-  const w = Math.min(1, x1 + mx) * bmp.width - l, h = Math.min(1, y1 + my) * bmp.height - t;
-  const s = 224 / Math.max(w, h), dw = Math.max(1, Math.round(w * s)), dh = Math.max(1, Math.round(h * s));
-  const cv = new OffscreenCanvas(224, 224), cx = cv.getContext("2d");
-  cx.fillStyle = "rgb(124,124,124)"; cx.fillRect(0, 0, 224, 224);
-  cx.imageSmoothingQuality = "high";
-  cx.drawImage(bmp, l, t, w, h, (224 - dw) >> 1, (224 - dh) >> 1, dw, dh);
-  const o = await reid.run({ image: tensor(cx, 224, 224, false) }, ["emb"]);
-  return Float32Array.from(o.emb.data);
-}
+const embed = async (bmp, box) => Float32Array.from((await reid.run(square(bmp, box, .05), ["emb"])).emb.data);
 let ready;
 onmessage = async ({ data }) => {
   try {
     ready ||= load();
     try { await ready; } catch (e) { ready = null; throw e; }
     if (data.type === "load") return postMessage({ type: "ready" });
-    const bmp = await createImageBitmap(data.blob), t = performance.now();
-    const hit = data.whole ? { box: [0, 0, 1, 1], kind: "" } : await locate(bmp);
-    const box = hit ? hit.box : [0, 0, 1, 1], seen = box.map(v => Math.min(1, Math.max(0, v)));
-    const emb = await embed(bmp, box);
-    postMessage({ type: "done", id: data.id, emb, box, kind: hit?.kind || "", found: !!hit, p: hit?.p || 0, area: (seen[2] - seen[0]) * (seen[3] - seen[1]), lum: light(seen, bmp), ms: performance.now() - t });
+    let bmp = await createImageBitmap(data.blob); const t = performance.now();
+    const turned = data.fixed ? 0 : await lean(bmp); if (turned) bmp = spin(bmp, turned);
+    const all = await locate(bmp), hit = all[0], box = hit ? hit.box : [0, 0, 1, 1], seen = box.map(v => Math.min(1, Math.max(0, v)));
+    const emb = await embed(bmp, box), more = [];
+    if (hit && data.many) for (const c of others(all)) more.push({ box: c.box.map(v => Math.min(1, Math.max(0, v))), emb: await embed(bmp, c.box) });
+    postMessage({ type: "done", id: data.id, emb, box: seen, more, turned, kind: hit?.kind || "", found: !!hit, p: hit?.p || 0, area: size(seen), lum: light(seen, bmp), ms: performance.now() - t });
   } catch (e) {
     postMessage({ type: "error", id: data.id, message: String(e?.message || e) });
   }

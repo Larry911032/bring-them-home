@@ -9,3 +9,4 @@
 | big.py、bh.py | 用 DINOv2-base 的特徵訓練另一層，完整版才用到 |
 | hd.py | 完整版的考試 |
 | thresholds.py | 算出通報變多時，標準要變嚴多少 |
+| turn_features.py、turn_fit.py | 訓練「照片有沒有橫躺」的小分類器 |
