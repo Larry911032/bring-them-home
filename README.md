@@ -26,6 +26,7 @@ python3 -m http.server 8000
 | `data.json`、`photos*` | 示範資料。名字、性別、年齡、結紮、特徵、地點、日期、晶片和通報都是模擬的 |
 | `notes.json` | 示範貓狗的比較文字，Claude 預先看圖寫的 |
 | `ref.json` | 不相干貓狗的特徵，用來判斷長相常不常見 |
+| `test.html`、`quiz.json` | 小測驗：人自己看 30 張，和 AI 先挑 5 張，比時間和答對率。題目隨機抽，沒有挑過 |
 
 ## 準不準
 成績、考法與還做不好的地方，寫在網頁的「準不準」頁。目前還沒有確認成功的真實案例。考試與訓練的程式在 `eval/`，照片請到下面的來源下載。
@@ -34,7 +35,8 @@ python3 -m http.server 8000
 | 項目 | 來源 | 授權 |
 |---|---|---|
 | 狗照片（展示與訓練） | [DogReID-1553](https://doi.org/10.7910/DVN/LVTRLG) | CC0 1.0 |
-| 狗照片（只用於訓練） | [YT-BB-Dog](https://www.lirmm.fr/YT-BB-Dog_Sibetan/) | CC BY 4.0 |
+| 狗照片（只用於訓練） | [YT-BB-Dog](https://www.lirmm.fr/YT-BB-Dog_Sibetan/)（Ribeiro Neto 等人，2025；改自 YouTube-BoundingBoxes，Real 等人，2017） | CC BY 4.0 |
+| 街狗照片（只用於考試） | [Sibetan](https://www.lirmm.fr/YT-BB-Dog_Sibetan/)（Ribeiro Neto 等人，2025） | CC BY 4.0 |
 | 貓照片（展示與訓練，已裁切） | [Cat Individual Images](https://www.kaggle.com/datasets/timost1234/cat-individuals)，Tzu-Yuan Lin | CC BY 4.0，作者說明大多拍自雙北的公私立收容所 |
 | 辨識模型 | 以 Meta 的 DINOv2-small 再訓練 | Apache 2.0 |
 | 偵測模型 | YOLOS-tiny，轉成半精度 | Apache 2.0 |

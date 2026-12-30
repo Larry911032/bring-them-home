@@ -102,6 +102,11 @@ function light([x0, y0, x1, y1], bmp) {               // 動物那一塊有多�
   for (let i = 0; i < d.length; i += 4) s += .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
   return s / 4096;
 }
+function bright(bmp) {                                 // 整張照片最亮的一成有多亮（0–255）。黑狗站在太陽下，這個數字會高
+  const cv = new OffscreenCanvas(64, 64), cx = cv.getContext("2d"); cx.drawImage(bmp, 0, 0, 64, 64);
+  const d = cx.getImageData(0, 0, 64, 64).data, v = []; for (let i = 0; i < d.length; i += 4) v.push(.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]);
+  return v.sort((a, b) => a - b)[Math.floor(v.length * .9)];
+}
 const embed = async (bmp, box) => Float32Array.from((await reid.run(square(bmp, box, .05), ["emb"])).emb.data);
 let ready;
 onmessage = async ({ data }) => {
@@ -114,7 +119,7 @@ onmessage = async ({ data }) => {
     const all = await locate(bmp), hit = all[0], pet = all.pet, box = hit ? hit.box : [0, 0, 1, 1], fit = b => b.map(v => Math.min(1, Math.max(0, v))), seen = fit(box);
     const emb = await embed(bmp, box), more = [];
     if (hit && data.many) for (const c of others(all)) more.push({ box: c.box.map(v => Math.min(1, Math.max(0, v))), emb: await embed(bmp, c.box) });
-    postMessage({ type: "done", id: data.id, emb, box: seen, more, turned, kind: hit?.p >= .8 ? hit.kind : "", found: !!(hit || pet), p: Math.max(hit?.p || 0, pet?.p || 0), area: Math.max(size(seen), pet ? size(fit(pet.box)) : 0), lum: light(seen, bmp), ms: performance.now() - t });
+    postMessage({ type: "done", id: data.id, emb, box: seen, more, turned, kind: hit?.p >= .8 ? hit.kind : "", found: !!(hit || pet), p: Math.max(hit?.p || 0, pet?.p || 0), area: Math.max(size(seen), pet ? size(fit(pet.box)) : 0), dark: light(seen, bmp) < 65 && bright(bmp) < 110, ms: performance.now() - t });
   } catch (e) {
     postMessage({ type: "error", id: data.id, message: String(e?.message || e) });
   }

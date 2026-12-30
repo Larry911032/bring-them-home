@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const LINE = { 狗: [.678, .618], 貓: [.656, .586] }, LINE_UP = { 狗: [.70, .635], 貓: [.77, .70] };  // 由「沒人通報」的模擬定出；上傳的照片拍法不同，用較嚴的一組
+const LINE = { 狗: [.678, .618], 貓: [.656, .586] }, LINE_UP = { 狗: [.70, .635], 貓: [.656, .586] };  // 由「沒人通報」的模擬定出；上傳的狗照片拍法比較雜，用較嚴的一組
 const TIGHT = { 狗: [60, .034, .045], 貓: [30, .075, .06] };  // 通報越多越容易撞臉，所以份數超過基準時，標準跟著變嚴
 const level = (s, up, sp, n = 0) => { const [n0, a, b] = TIGHT[sp], k = Math.max(0, Math.log((n || 1) / n0)), [l0, l1] = (up ? LINE_UP : LINE)[sp], very = l0 + a * k, some = l1 + b * k; return s >= very ? ["很像", "a"] : s >= some ? ["有點像", "b"] : ["不太像", "c"]; };
 const MARK = { y: "像", n: "不像", q: "難說" };
@@ -16,7 +16,7 @@ const src = n => pics[n] || (/[:/]/.test(n) ? n : "data:image/gif;base64,R0lGODl
 let ref = {};                                         // 不相干的狗 200 隻、貓 84 隻，用來看一隻是不是「跟誰都像」
 const strict = x => x.pen ??= Math.max(0, .5 * (ref[x.sp].vec.map(v => dot(v, x.vec[0])).sort((a, b) => b - a).slice(0, 5).reduce((a, b) => a + b, 0) / 5 - ref[x.sp].mean));  // 只會變嚴，不會變鬆
 const by = id => all.find(x => x.id === id);
-const news = () => all.filter(x => x.kind === "new");
+const news = () => all.filter(x => x.kind === "new" || S.again?.[x.id]);   // 今天新進的，加上因為有新通報而要再看的在所動物
 const rank = (x, list) => list.map(r => ({ r, s: sim(x, r) })).sort((a, b) => b.s - a.s);
 const MORE = 30, many = n => n > MORE ? 10 : 5;       // 候選超過 30 份，列 10 份才夠（見「準不準」）
 
@@ -25,7 +25,10 @@ const TOWN = { 小港: [22.548, 120.353], 鹽埕: [22.624, 120.284], 新興: [22
 const FAR = 10, OLD = 5, HALF = 180;                  // 這三個門檻是我們自己訂的：10 公里、差 5 歲、走失超過 180 天先不比
 const town = p => { const n = Object.keys(TOWN), t = String(p); return n.find(k => t.includes(k + "區")) || n.find(k => t.includes(k)); };
 const km = (a, b) => Math.hypot((TOWN[a][0] - TOWN[b][0]) * 111, (TOWN[a][1] - TOWN[b][1]) * 102.7);
-const day = x => Date.parse(x.when || "2026-" + x.date.replace("/", "-")) / 864e5;
+const BASE = Date.UTC(2026, 11, 30), now = new Date(), GAP = Math.max(0, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - BASE) / 864e5));   // 示範資料是 2026/12/30 的，整批往後移，「今天」就一直是今天
+const iso = t => new Date(t).toISOString().slice(0, 10), TODAY = iso(BASE + GAP * 864e5), md = w => w.slice(5).replace("-", "/");
+const slide = x => { x.when = iso(Date.parse("2026-" + x.date.replace("/", "-")) + GAP * 864e5); x.date = md(x.when); if (/^\d\d-\d\d-/.test(x.name)) x.name = x.when.slice(5) + x.name.slice(5); return x; };
+const day = x => Date.parse(x.when) / 864e5;
 const years = a => a == null ? "不清楚" : a < 1 ? "未滿 1 歲" : `${a} 歲`;
 function facts(x, r) {                                // x＝進所的，r＝通報走失的
   const o = [], add = (part, mark, text, short) => o.push({ part, mark, text, short });
@@ -52,7 +55,7 @@ const missing = (x, r) => (r.feat || []).filter((_, i) => S.seen[x.id + r.id]?.[
 const clash = (x, r) => [...facts(x, r).filter(f => f.mark === "n"), ...missing(x, r)];
 function match(x, P) {                                // 排名，加上像不像、資料有沒有矛盾
   const pen = strict(x);
-  return rank(x, P).slice(0, many(P.length)).map(({ r, s }) => { const [w, k] = level(s - pen, x.up, x.sp, P.length); return { r, w, k, bad: clash(x, r) }; });
+  return rank(x, P).slice(0, many(P.length)).map(({ r, s }) => { const [w, k] = level(s - pen, x.up || r.up, x.sp, P.length); return { r, w, k, bad: clash(x, r) }; });
 }
 
 /* 模型 */
@@ -87,27 +90,35 @@ async function shrink(file) {                         // 縮到 1000px，並套�
 }
 
 /* 每一隻現在該怎麼處理 */
-const ST = { sent: "已聯絡，等飼主回覆", home: "飼主確認，回家了", none: "目前沒有人在找牠" };
+const ST = { sent: "已聯絡，等飼主回覆", home: "飼主確認，回家了", none: "看過了，都不是" };
 const reports = x => all.filter(r => r.kind === "report" && r.sp === x.sp && (!$("recent").checked || fresh(x, r)));
 const pool = x => reports(x).filter(r => !$("same-sex").checked || sameSex(x, r));
-function other1(x) {                                  // 性別可能登記錯：同性別都不像時，另一個性別有沒有很像的
-  const P = reports(x).filter(r => !sameSex(x, r)); if (!P.length) return null;
-  const t = match(x, P)[0]; return t.k === "a" ? t.r : null;
+function others(x) {                                  // 性別可能登記錯：性別不同、但看起來像的，另外列出來，不直接拿掉
+  const P = reports(x).filter(r => !sameSex(x, r)); return P.length ? match(x, P).filter(t => t.k !== "c").slice(0, 3) : [];
 }
-const GROUP = { call: "可能有人在找", look: "要再仔細看", shoot: "先重拍照片", low: "沒有像的通報", done: "處理好了" };
+const GROUP = { again: "有新的走失通報，再看一次", call: "可能有人在找", look: "要再仔細看", shoot: "先重拍照片", low: "AI 沒把握，也看一下", done: "處理好了" };
 const faults = x => (x.check || []).filter(c => !c.ok);
 const settled = x => ["sent", "home", "none"].includes(S.done[x.id]?.st);
+function recheck(r) {                                 // 有新通報：跟今天新進的、已經在所裡的都比一次，像的重新打開。按過「都不是」的也會
+  S.again = {}; for (const x of all) {
+    if (!["new", "stay"].includes(x.kind) || x.sp !== r.sp || !x.vec.length || x.busy || ["sent", "home"].includes(S.done[x.id]?.st)) continue;
+    const same = sameSex(x, r), t = match(x, reports(x).filter(o => o === r || sameSex(x, o))), i = t.findIndex(o => o.r === r);
+    if (i < 0 || (t[i].k === "c" && (i || !same || x.kind === "stay"))) continue;
+    delete S.done[x.id]; S.again[x.id] = r.id;
+  } return Object.keys(S.again).length;
+}
 function sortOut(x) {                                 // 這隻該排在哪一組
+  const a = !settled(x) && by(S.again?.[x.id]); if (a && !S.no[x.id + a.id]) return ["again", `新通報「${a.name}」可能是牠`];
   if (settled(x)) return ["done", ST[S.done[x.id].st]];
   if (x.busy) return ["look", "AI 正在看照片"]; if (x.fail) return ["shoot", "這張照片沒辦法比對"];
   if (!x.skip && (x.first || faults(x).length)) return ["shoot", x.first ? x.first.why : faults(x)[0].text];
-  const like = match(x, reports(x).filter(r => sameSex(x, r))).filter(t => t.k !== "c" && !S.no[x.id + t.r.id]), ok = like.find(t => t.k === "a" && !t.bad.length);
+  const top = match(x, reports(x).filter(r => sameSex(x, r))), seen = t => S.no[x.id + t.r.id], like = top.filter(t => t.k !== "c" && !seen(t)), ok = like.find(t => t.k === "a" && !t.bad.length);
   if (ok) return ["call", `很像「${ok.r.name}」`];
   if (like.length) return ["look", like[0].bad.length ? `像「${like[0].r.name}」，但${like[0].bad[0].short}` : `有點像「${like[0].r.name}」`];
-  const cross = other1(x);
-  return cross ? ["look", `很像「${cross.name}」，但性別不同`] : ["low", "沒有夠像的"];
+  const cross = others(x).find(t => !seen(t)), near = top.find(t => !seen(t));
+  return cross ? ["look", `${cross.w}「${cross.r.name}」，但性別不同`] : ["low", near ? `最接近「${near.r.name}」` : "前幾份都看過了"];
 }
-const NEED = ["call", "look", "shoot", "low"];
+const NEED = ["again", "call", "look", "shoot", "low"];
 const nextOne = () => news().filter(x => x.id !== cur && !x.up).map(x => [NEED.indexOf(sortOut(x)[0]), x]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0])[0]?.[1];
 
 /* 名單 */
@@ -115,8 +126,8 @@ function drawList() {
   const g = {}; for (const x of news()) { const [k, t] = sortOut(x); (g[k] ||= []).push([x, t]); }
   $("groups").innerHTML = Object.entries(GROUP).filter(([k]) => g[k]).map(([k, h]) => `<div class="${k}"><h3>${h}，${g[k].length} 隻</h3>${g[k].map(([x, t]) => `<a class="item" href="#shelter/${esc(x.id)}"><img src="${esc(src(x.img[0]))}" alt=""><span><b>${esc(t)}</b><small>${esc(x.name)}　${x.sp}，${x.sex === "不確定" ? "性別不確定" : esc(x.sex)}</small></span><i class="chev"></i></a>`).join("")}</div>`).join("");
   const N = news(), c = k => N.filter(x => S.done[x.id]?.st === k).length;
-  $("tally").textContent = `這 12 隻是示範。已聯絡 ${c("sent") + c("home")} 隻，回家 ${c("home")} 隻，沒有人在找 ${c("none")} 隻。`;
-  $("log").innerHTML = N.map(x => { const d = S.done[x.id], r = d && by(d.report); return `<tr><td>${esc(x.name)}</td><td>${x.sp}</td><td>${esc(x.chip)}</td><td>${r ? esc(r.name) : "無"}</td><td>${esc(ST[d?.st] || "還沒處理")}</td></tr>`; }).join("");
+  $("tally").textContent = `這些都是示範。已聯絡 ${c("sent") + c("home")} 隻，回家 ${c("home")} 隻，看過都不是 ${c("none")} 隻。`;
+  $("log").innerHTML = N.map(x => { const d = S.done[x.id], r = d && by(d.report); return `<tr><td>${esc(x.name)}</td><td>${x.sp}</td><td>${esc(x.chip || "沒有紀錄")}</td><td>${r ? esc(r.name) : "無"}</td><td>${esc(ST[d?.st] || "還沒處理")}</td></tr>`; }).join("");
 }
 
 /* 第 1 步：挑最像的 */
@@ -124,28 +135,29 @@ const sel = (id, name, list, v) => `<label>${name}<select id="${id}">${list.map(
 const pic = x => x.img[0] ? `<img src="${esc(src(x.img[0]))}" alt="新進的${x.sp} ${esc(x.name)}">` : `<img src="${src("")}" alt="">`;
 function drawOne() {
   const x = by(cur), no = faults(x), d = S.done[cur], sp = x.sp, stop = !x.skip && (x.first || no.length);
-  $("me").innerHTML = `${pic(x)}<div class="txt"><b>${esc(x.name)}</b>${x.up ? `<div class="sel">${sel("up-sex", "性別", ["不確定", "母", "公"], x.sex)}${sel("up-fix", "結紮", ["不確定", "已結紮", "沒結紮"], x.fix)}</div>` : `<span>${sp}，${esc(x.sex)}，${esc(x.fix)}，約 ${years(x.age)}</span><span>${esc(x.date)} 在${esc(x.place)}撿到</span><span class="soft">${esc(x.chip)}</span>`}</div>
+  $("me").innerHTML = `${pic(x)}<div class="txt"><b>${esc(x.name)}</b>${x.up ? `<div class="sel">${sel("up-sex", "性別", ["不確定", "母", "公"], x.sex)}${sel("up-fix", "結紮", ["不確定", "已結紮", "沒結紮"], x.fix)}</div>` : `<span>${sp}，${esc(x.sex)}，${esc(x.fix)}，約 ${years(x.age)}</span><span>${esc(x.date)} 在${esc(x.place)}撿到</span><span class="soft">${x.kind === "stay" ? `已經在所裡 ${day({ when: TODAY }) - day(x)} 天` : esc(x.chip)}</span>`}</div>
     ${x.up && !x.busy && !x.fail ? `<details class="full fix"${x.odd ? " open" : ""}><summary>照片有問題？</summary><div>${stop ? "" : `<button class="link" data-shot="again">重拍一張</button>`}<button class="link" data-shot="turn">照片轉 90 度</button><button class="link" data-shot="kind">不是${sp}，改成${sp === "狗" ? "貓" : "狗"}</button></div></details>` : ""}`;
   const V = (h, p = "") => { $("verdict").textContent = h; $("why").textContent = p; };
   $("result").innerHTML = ""; $("picks-box").hidden = !!x.busy || !!x.fail || !!stop || settled(x); $("one-steps").hidden = $("picks-box").hidden;
   if (x.fail) { V("這張照片沒辦法比對", x.fail); $("result").innerHTML = `<div class="row2" style="margin-top:16px"><button class="go" data-shot="again">換一張照片</button><a class="btn" href="#shelter">回名單</a></div>`; return; }
   if (x.busy) { V("AI 正在看照片"); $("result").innerHTML = `<div class="busy" role="status"><p id="busy-p">${esc(x.say || "正在準備")}</p><progress id="busy-bar" max="1"${x.ratio == null ? "" : ` value="${x.ratio}"`}></progress></div>`; return; }
   if (settled(x)) {
-    const r = by(d.report), n = nextOne(); V(d.st === "none" ? "記下來了，目前沒有人在找牠" : d.st === "sent" ? `已經聯絡「${r.name}」的飼主` : `「${r.name}」的飼主確認是牠`, d.st === "none" ? "之後有新的走失通報進來，會自動再比一次。" : d.st === "sent" ? "等對方回覆，再回來記結果。" : "可以回家了，空出一個籠位。");
+    const r = by(d.report), n = nextOne(); V(d.st === "none" ? "記下來了，這幾份都不是牠" : d.st === "sent" ? `已經聯絡「${r.name}」的飼主` : `「${r.name}」的飼主確認是牠`, d.st === "none" ? "有新的走失通報，會自動拿來再比一次。" : d.st === "sent" ? "等對方回覆，再回來記結果。" : "可以回家了，空出一個籠位。");
     $("result").innerHTML = `<div class="row2" style="margin-top:18px">${n ? `<a class="btn go" href="#shelter/${esc(n.id)}">看下一隻</a>` : ""}<a class="btn" href="#shelter">回名單</a></div>${d.st === "sent" ? `<h3 style="margin-top:28px">飼主回覆了嗎？</h3><div class="row2" style="margin-top:8px"><button data-do="home">說是牠</button><button data-do="wrong">說不是</button></div>` : ""}<button class="link" data-do="undo" style="margin-top:10px">按錯了，復原</button>`; return;
   }
   if (stop) {
     V(x.first ? "請先重拍這張" : "這張可能要重拍", x.first ? `${x.first.why}，AI 容易認錯。` : `${no.map(c => c.text).join("；")}。`);
-    $("result").innerHTML = `<div class="row2" style="margin-top:16px"><button class="go" data-shot="${x.first ? "demo" : "again"}">${x.first ? "換成重拍的照片" : "重拍一張"}</button><button data-shot="skip">先用這張比</button></div>${x.first ? `<p class="soft sm" style="margin-top:12px">示範用：這張是故意調暗、加上籠條的。</p>` : ""}`; return;
+    $("result").innerHTML = `<div class="row2" style="margin-top:16px"><button class="go" data-shot="${x.first ? "demo" : "again"}">${x.first ? "換成重拍的照片" : "重拍一張"}</button><button data-shot="skip">先用這張比</button></div>${x.first ? `<p class="soft sm" style="margin-top:12px">示範用：這張是故意調暗、加上籠條的，提示也是預先寫好的。AI 會檢查太暗、太小、找不到動物，還不會認籠條。</p>` : ""}`; return;
   }
-  const P = pool(x), top = match(x, P), like = top.filter(t => t.k !== "c" && !S.no[cur + t.r.id]), lead = like.find(t => t.k === "a" && !t.bad.length) || like[0], cross = !lead && $("same-sex").checked && other1(x), n = top.length, word = t => t.k === "a" ? "很像" : "有點像";
-  if (lead) { const alt = lead.bad.length && like.find(t => !t.bad.length); V(`「${lead.r.name}」${word(lead)}${lead.bad.length ? "，但資料有矛盾" : ""}`, lead.bad.length ? `${lead.bad.map(f => f.text).join("；")}。${alt ? `也看看「${alt.r.name}」，${alt.w}，資料沒有矛盾。` : "資料也可能填錯，核對後再決定。"}` : x.first || no.length ? "照片不太清楚，結果只能參考。" : lead.k === "a" ? "先核對這一份。" : "AI 沒有很確定，請仔細核對。"); }
-  else if (cross) V(`「${cross.name}」很像，但性別不同`, "性別可能登記錯了。");
-  else V("沒有夠像的通報", `下面 ${n} 份是最接近的。看過都不像，就按「都不是」。`);
+  const P = pool(x), top = match(x, P), like = top.filter(t => t.k !== "c" && !S.no[cur + t.r.id]), cross = $("same-sex").checked ? others(x) : [], again1 = [...top, ...cross].find(t => t.r.id === S.again?.[cur] && !S.no[cur + t.r.id]), lead = again1 || like.find(t => t.k === "a" && !t.bad.length) || like[0], n = top.length + cross.length, word = t => t.k === "a" ? "很像" : "有點像";
+  if (again1) V(`新通報「${again1.r.name}」${again1.k === "c" ? "最接近，但 AI 沒把握" : again1.w + (again1.bad.length ? "，但資料有矛盾" : "")}`, again1.bad.length ? `${again1.bad.map(f => f.text).join("；")}。資料也可能填錯，核對後再決定。` : "剛登記的走失通報，先核對這一份。");
+  else if (lead) { const alt = lead.bad.length && like.find(t => !t.bad.length); V(`「${lead.r.name}」${word(lead)}${lead.bad.length ? "，但資料有矛盾" : ""}`, lead.bad.length ? `${lead.bad.map(f => f.text).join("；")}。${alt ? `也看看「${alt.r.name}」，${alt.w}，資料沒有矛盾。` : "資料也可能填錯，核對後再決定。"}` : x.first || no.length ? "照片不太清楚，結果只能參考。" : lead.k === "a" ? "先核對這一份。" : "AI 沒有很確定，請仔細核對。"); }
+  else if (cross.length) V(`「${cross[0].r.name}」${word(cross[0])}，但性別不同`, "性別可能登記錯了，列在最下面。");
+  else V("沒有特別像的", `AI 沒把握，不代表沒有。這 ${n} 份也看一下，都不像再按「都不是」。`);
   if (x.odd) $("why").textContent += x.odd;
-  if (cross) $("result").innerHTML = `<button data-do="cross" style="margin-top:12px">把另一個性別也列出來</button>`;
-  $("picks").innerHTML = [...(lead ? [lead] : []), ...top.filter(t => t !== lead)].map(t => { const { r, w, k, bad } = t, out = S.no[cur + r.id]; return `<a class="poster${t === lead ? " lead" : ""}${out ? " no" : ""}" href="#shelter/${esc(cur)}/${esc(r.id)}"><span class="top" aria-hidden="true">尋${sp}</span><img src="${esc(src(r.img[0]))}" alt="走失的 ${esc(r.name)}"><span class="t"><span class="hd"><b>${esc(r.name)}</b><span class="lv ${k}">${out ? "看過，不是" : w}</span></span>${esc(r.sex)}，${esc(r.date)} 走失<br>${esc(r.place)}${bad.length && k !== "c" ? `<span class="bad">${bad.map(f => f.short).join("、")}</span>` : ""}</span><span class="cta"><em>${t === lead ? "核對這一份" : "核對"}</em><i class="chev"></i></span></a>`; }).join("");
-  $("none").textContent = `這 ${n} 份都不是`; $("none").className = lead || cross ? "" : "go";
+  const card = t => { const { r, w, k, bad } = t, out = S.no[cur + r.id]; return `<a class="poster${t === lead ? " lead" : ""}${out ? " no" : ""}" href="#shelter/${esc(cur)}/${esc(r.id)}"><span class="top" aria-hidden="true">尋${sp}</span><img src="${esc(src(r.img[0]))}" alt="走失的 ${esc(r.name)}"><span class="t"><span class="hd"><b>${esc(r.name)}</b><span class="lv ${k}">${out ? "看過，不是" : w}</span></span>${esc(r.sex)}，${esc(r.date)} 走失<br>${esc(r.place)}${bad.length && k !== "c" ? `<span class="bad">${bad.map(f => f.short).join("、")}</span>` : ""}</span><span class="cta"><em>${t === lead ? "核對這一份" : "核對"}</em><i class="chev"></i></span></a>`; };
+  $("picks").innerHTML = [...(lead ? [lead] : []), ...top.filter(t => t !== lead)].map(card).join("") + (cross.some(t => t !== lead) ? `<h3 class="full">性別不同，但也像</h3>${cross.filter(t => t !== lead).map(card).join("")}` : "");
+  $("none").textContent = `這 ${n} 份都不是`; $("none").className = lead || cross.length ? "" : "go";
   const late = $("recent").checked ? all.filter(r => r.kind === "report" && r.sp === sp && !fresh(x, r) && (!$("same-sex").checked || sameSex(x, r))).length : 0;
   $("count").textContent = `比了 ${P.length} 份走失通報，列出最像的 ${n} 份${P.length > MORE ? `（超過 ${MORE} 份就列 10 份，比較不會漏掉）` : ""}。${late ? `另外 ${late} 份走失超過半年，先沒有比。` : ""}${strict(x) >= .02 ? `這隻的長相很常見，AI 用了比較嚴的標準。` : ""}`;
 }
@@ -155,7 +167,7 @@ let shot = 0;
 function drawCheck() {
   const x = by(cur), r = by(pick), F = r.feat || [], mk = S.seen[cur + pick] || {}, off = missing(x, r).length;
   $("check-back").href = `#shelter/${cur}`; $("cmp-h").textContent = `牠是不是「${r.name}」？`; shot = Math.min(shot, r.img.length - 1);
-  $("duo").innerHTML = `<figure><figcaption>新進的這隻</figcaption>${pic(x)}</figure><figure><figcaption>飼主的「${esc(r.name)}」</figcaption><img src="${esc(src(r.img[shot]))}" alt="${esc(r.name)} 的照片 ${shot + 1}">${r.img.length > 1 ? `<div class="thumbs">${r.img.map((i, n) => `<button data-t="${n}" aria-pressed="${n === shot}" aria-label="看第 ${n + 1} 張"><img src="${esc(src(i))}" alt=""></button>`).join("")}</div>` : ""}</figure>`;
+  $("duo").innerHTML = `<figure><figcaption>${x.kind === "stay" ? "所裡這隻" : "新進的這隻"}</figcaption>${pic(x)}</figure><figure><figcaption>飼主的「${esc(r.name)}」</figcaption><img src="${esc(src(r.img[shot]))}" alt="${esc(r.name)} 的照片 ${shot + 1}">${r.img.length > 1 ? `<div class="thumbs">${r.img.map((i, n) => `<button data-t="${n}" aria-pressed="${n === shot}" aria-label="看第 ${n + 1} 張"><img src="${esc(src(i))}" alt=""></button>`).join("")}</div>` : ""}</figure>`;
   $("feats").innerHTML = F.map((t, i) => `<li><span>${esc(t)}</span><span class="tri" role="group" aria-label="${esc(t)}">${[["y", "有"], ["n", "沒有"], ["q", "看不清"]].map(([k, w]) => `<button data-f="${i}" data-k="${k}" aria-pressed="${mk[i] === k}">${w}</button>`).join("")}</span></li>`).join("");
   $("feat-p").textContent = !F.length ? "飼主沒有寫，請直接對照上面的照片。" : off ? `有 ${off} 項對不上。` : F.every((_, i) => mk[i] === "y") ? `${F.length} 項都對得上。` : "看著上面的照片，一項一項按。";
   const f = facts(x, r), g = k => f.filter(o => o.mark === k);
@@ -180,9 +192,9 @@ function drawContact() {
 const other = (k, want) => k && k !== want ? `AI 覺得牠比較像${k}，也可能是 AI 看錯。` : "";
 const inspect = o => [                               // 只抓得到明顯的問題，所以旁邊一直留著「重拍」
   { ok: o.found, text: "沒有找到貓或狗" }, { ok: !o.found || o.p >= .5, text: "看不太清楚是不是貓狗" },
-  { ok: !o.found || o.area >= .12, text: "拍得太小，靠近一點" }, { ok: o.lum >= 65, text: "照片偏暗（如果牠本來就是深色，看得清楚就可以）" }];
+  { ok: !o.found || o.area >= .12, text: "拍得太小，靠近一點" }, { ok: !o.dark, text: "照片太暗" }];
 async function addNew(file, old) {                    // old＝重拍時要換掉照片的那一隻
-  const x = old || { id: "u" + Date.now(), kind: "new", sp: want, up: true, name: "上傳-" + (news().filter(n => n.up).length + 1), sex: "不確定", fix: "不確定", age: null, date: "12/30", place: "未填", chip: "未掃描", img: [], vec: [] };
+  const x = old || { id: "u" + Date.now(), kind: "new", sp: want, up: true, name: "上傳-" + (news().filter(n => n.up).length + 1), sex: "不確定", fix: "不確定", age: null, when: TODAY, date: md(TODAY), place: "未填", chip: "未掃描", img: [], vec: [] };
   Object.assign(x, { busy: true, fail: "", say: "正在讀照片", ratio: null }); if (!old) all.push(x);
   const show = () => cur === x.id && view === "one" && drawOne(), say = (t, r = null) => { x.say = t; x.ratio = r; if (cur !== x.id || !$("busy-p")) return; $("busy-p").textContent = t; r == null ? $("busy-bar").removeAttribute("value") : $("busy-bar").value = r; };
   if (location.hash === "#shelter/" + x.id) show(); else location.hash = "#shelter/" + x.id;
@@ -214,13 +226,14 @@ async function ask() {
 function drawOwn() { $("slots").innerHTML = own.map((o, i) => `<figure><img src="${esc(o.url)}" alt="你放的照片 ${i + 1}"><button class="link" data-turn="${i}">轉 90 度</button></figure>`).join(""); $("own-next").disabled = !own.length; $("pick").textContent = own.length ? "換照片" : "選照片"; }
 const swap = (o, blob) => { o.blob = blob; o.url = URL.createObjectURL(blob); o.fixed = true; };
 async function takeOwn(files) {
+  if (own.demo) { for (const i of ["own-name", "own-age", "own-place", "own-feat", "own-secret"]) $(i).value = ""; for (const i of ["own-sp", "own-sex", "own-fix"]) $(i).selectedIndex = 0; $("own-date").value = TODAY; }   // 剛才用的是示範，換成自己的照片就把示範資料清掉
   own = []; $("own-msg").textContent = "正在讀照片"; try { for (const f of [...files].slice(0, 3)) { const blob = await shrink(f); own.push({ blob, url: URL.createObjectURL(blob) }); } $("own-msg").textContent = files.length > 3 ? "只取前 3 張。" : ""; } catch (e) { $("own-msg").textContent = "有照片讀不出來，請換一張。"; } drawOwn();
 }
 const words = t => t.split(/[、，,；;。\n]+/).map(w => w.trim()).filter(Boolean).slice(0, 6);
 let me = null, busyOwn = false;
 async function report() {
   const kind = $("own-sp").value; busyOwn = true; me = null; location.hash = "#owner/3";
-  $("own-h").textContent = "AI 正在比對收容所裡的貓狗"; $("own-p").textContent = ""; $("hits").innerHTML = $("best").innerHTML = ""; $("cuts").hidden = true; $("own-busy").innerHTML = `<div class="busy" role="status"><p></p><progress max="1"></progress></div>`;
+  $("own-h").textContent = "AI 正在比對收容所裡的貓狗"; $("own-p").textContent = $("own-later").textContent = ""; $("hits").innerHTML = $("best").innerHTML = ""; $("cuts").hidden = true; $("own-busy").innerHTML = `<div class="busy" role="status"><p></p><progress max="1"></progress></div>`;
   const say = (t, r = null) => { $("own-busy").querySelector("p").textContent = t; const b = $("own-busy").querySelector("progress"); r == null ? b.removeAttribute("value") : b.value = r; };
   try {
     say("正在準備"); const vec = [], miss = [], lay = [], cuts = []; let odd = "";
@@ -230,22 +243,24 @@ async function report() {
       for (const m of r.more) cuts.push({ url: await clip(o.blob, m.box), v: m.emb, n: i + 1 });
       say(`看完第 ${i + 1} 張`);
     }
-    const w = $("own-date").value || "2026-12-30";
+    const w = $("own-date").value || TODAY;
     me = { id: "o" + Date.now(), kind: "report", sp: kind, name: $("own-name").value.trim() || "未命名", sex: $("own-sex").value, fix: $("own-fix").value, age: $("own-age").value === "" ? null : +$("own-age").value, when: w, date: w.slice(5).replace("-", "/"), place: $("own-place").value.trim() || "未填", feat: words($("own-feat").value), secret: $("own-secret").value.trim(), img: own.map(o => o.url), base: vec, cuts, up: !own.demo };
     me.tip = `${lay.length ? `第 ${lay.join("、")} 張是橫的，已經自動轉正。` : ""}${miss.length ? `第 ${miss.join("、")} 張沒找到${kind}，結果可能不準。` : ""}${odd}`;
-    all = all.filter(x => x.id !== report.last); report.last = me.id; all.push(me); drawOwn(); $("own-busy").innerHTML = ""; showOwn();
+    all = all.filter(x => x.id !== report.last); for (const k in S.done) if (S.done[k].report === report.last) delete S.done[k]; report.last = me.id; all.push(me); drawOwn(); $("own-busy").innerHTML = ""; showOwn();
   } catch (e) { $("own-busy").innerHTML = ""; $("own-h").textContent = "沒辦法比對"; $("own-p").textContent = e.message; }
   busyOwn = false;
 }
 function showOwn() {                                  // 飼主看到的結果；拿掉切錯的那一隻會重排
   me.vec = [...me.base, ...me.cuts.map(c => c.v)]; const kind = me.sp;
-  const list = all.filter(x => x.sp === kind && (x.kind === "stay" || (x.kind === "new" && !x.up)) && sameSex(x, me)), top = rank(me, list).slice(0, many(list.length)).map(({ r, s }) => { const [w, k] = level(s - strict(r), me.up, kind, list.length); return { r, w, k, bad: clash(r, me) }; }), { k, bad } = top[0];
-  $("own-h").textContent = k === "c" ? "現在收容所裡沒有夠像的" : `收容所裡有一隻${k === "a" ? "很像" : "有點像"}${bad.length ? "，但資料有矛盾" : ""}`;
-  $("own-p").textContent = `${k === "c" ? "" : "看看是不是牠，像的話，帶著照片去收容所確認。"}通報已經登記，之後有新的${kind}進收容所，會自動再比一次。${me.tip}`;
+  const here = all.filter(x => x.sp === kind && (x.kind === "stay" || (x.kind === "new" && !x.up))), near = l => rank(me, l).slice(0, many(l.length)).map(({ r, s }) => { const [w, k] = level(s - strict(r), me.up, kind, l.length); return { r, w, k, bad: clash(r, me) }; });
+  const top = near(here.filter(x => sameSex(x, me))), cross = near(here.filter(x => !sameSex(x, me))).filter(t => t.k !== "c").slice(0, 3), { k, bad } = top[0];
+  $("own-h").textContent = k === "c" ? cross.length ? "有一隻像的，但性別不同" : "現在收容所裡沒有特別像的" : `收容所裡有一隻${k === "a" ? "很像" : "有點像"}${bad.length ? "，但資料有矛盾" : ""}`;
+  $("own-p").textContent = `${k === "c" ? cross.length ? "性別可能登記錯了，列在最下面。" : `AI 沒把握，不代表沒有。下面 ${top.length} 隻也看一下。` : "看看是不是牠，像的話，帶著照片去收容所確認。"}${me.tip}`;
   $("cuts").hidden = !me.cuts.length; $("cuts").innerHTML = me.cuts.length ? `<p>照片裡不只一隻，可能是海報或拼貼，這幾個也拿來比了。不是牠就拿掉：</p><div class="slots">${me.cuts.map((c, i) => `<figure><img src="${esc(c.url)}" alt="第 ${c.n} 張照片裡的另一隻"><button class="link" data-cut="${i}">不是牠，拿掉</button></figure>`).join("")}</div>` : "";
   const info = ({ r, w, k, bad }) => `<b>${esc(r.name)}</b> <span class="lv ${k}">${w}</span><br><span class="sm">${esc(r.sex)}，${esc(r.fix)}，約 ${years(r.age)}<br>${esc(r.date)} 進所<br>${esc(r.place)}</span>${bad.length && k !== "c" ? `<span class="bad sm">${bad.map(f => f.short).join("、")}</span>` : ""}`, img = r => `<img src="${esc(src(r.img[0]))}" alt="收容中的${kind} ${esc(r.name)}">`, lead = k !== "c";
   $("best").innerHTML = lead ? `<div class="best"><div class="duo"><figure><figcaption>你的「${esc(me.name)}」</figcaption><img src="${esc(me.img[0])}" alt="你放的照片"></figure><figure><figcaption>收容所這隻</figcaption>${img(top[0].r)}</figure></div>${info(top[0])}</div>` : "";
-  $("hits").innerHTML = `<h3>${lead ? "其他比較接近的" : "最接近的"}</h3>` + top.slice(lead ? 1 : 0).map(t => `<div>${img(t.r)}${info(t)}</div>`).join("");
+  $("hits").innerHTML = `<h3>${lead ? "其他比較接近的" : "最接近的"}</h3>` + top.slice(lead ? 1 : 0).map(t => `<div>${img(t.r)}${info(t)}</div>`).join("") + (cross.length ? `<h3>性別不同，但也像</h3>${cross.map(t => `<div>${img(t.r)}${info(t)}</div>`).join("")}` : "");
+  const n = recheck(me); $("own-later").innerHTML = `${n ? `<span class="again">收容所那邊也自動重新比過了，有 ${n} 隻要再看一次。<a class="btn" href="#shelter">看收容所的名單</a></span>` : ""}這是示範，重新整理後通報就會清空。正式上線後，有新的${kind}進收容所，也會自動再比一次。`;
 }
 function drawOwner(n) {
   if (n === 3 && !me && !busyOwn) n = own.length ? 2 : 1; if (n === 2 && !own.length) n = 1;
@@ -257,7 +272,7 @@ function drawOwner(n) {
 let view = "home", want = "狗", redo = null, loaded = false;
 function route() {
   const [v, a, b, c] = location.hash.slice(1).split("/"); view = "home";
-  if (v === "shelter") { const x = by(a), r = by(b); view = "shelter"; if (x?.kind === "new") { if (cur !== x.id) shot = 0; cur = x.id; view = "one"; if (r?.kind === "report" && !x.busy) { if (pick !== r.id) shot = 0; pick = r.id; view = c === "contact" ? "contact" : "check"; } } }
+  if (v === "shelter") { const x = by(a), r = by(b); view = "shelter"; if (x?.kind === "new" || S.again?.[a]) { if (cur !== x.id) shot = 0; cur = x.id; view = "one"; if (r?.kind === "report" && !x.busy) { if (pick !== r.id) shot = 0; pick = r.id; view = c === "contact" ? "contact" : "check"; } } }
   else if (["owner", "accuracy", "about"].includes(v)) view = v;
   document.querySelectorAll("[data-view]").forEach(s => s.hidden = s.dataset.view !== view);
   $("foot").hidden = view === "home";
@@ -276,7 +291,7 @@ $("me").onchange = e => { const f = { "up-sex": "sex", "up-fix": "fix" }[e.targe
 const act = e => {
   const x = by(cur), k = e.target.closest("[data-shot]")?.dataset.shot, d = e.target.closest("[data-do]")?.dataset.do;
   if (k === "demo") { reshoot(x); drawOne(); } if (k === "skip") { x.skip = true; drawOne(); } if (k === "again") { redo = x; $("new-file").click(); } if (k === "kind") { x.sp = x.sp === "狗" ? "貓" : "狗"; x.odd = ""; x.pen = undefined; delete S.done[x.id]; drawOne(); } if (k === "turn") spin(x.blob, 90).then(b => addNew({ ready: b }, x));
-  if (d === "home") { S.done[cur].st = "home"; drawOne(); } if (d === "undo") { delete S.done[cur]; drawOne(); } if (d === "wrong") { S.no[cur + S.done[cur].report] = 1; delete S.done[cur]; drawOne(); } if (d === "cross") { $("same-sex").checked = false; drawOne(); }
+  if (d === "home") { S.done[cur].st = "home"; drawOne(); } if (d === "undo") { delete S.done[cur]; drawOne(); } if (d === "wrong") { S.no[cur + S.done[cur].report] = 1; delete S.done[cur]; drawOne(); } 
 };
 $("me").onclick = act; $("result").onclick = act;
 $("none").onclick = () => { S.done[cur] = { st: "none" }; drawOne(); scrollTo(0, 0); };
@@ -296,7 +311,7 @@ $("own-next").onclick = () => to("owner/2");
 $("report").onclick = report;
 for (const [btn, id] of [["sample", "o0"], ["sample-cat", "o1"]]) $(btn).onclick = async () => {
   const s = by(id); if (!s) return; own = await Promise.all(s.img.map(async i => { const blob = await (await fetch(src(i))).blob(); return { blob, url: URL.createObjectURL(blob) }; })); own.demo = true;
-  const v = { "own-sp": s.sp, "own-name": s.name, "own-sex": s.sex, "own-place": s.place, "own-fix": s.fix, "own-age": s.age, "own-date": "2026-" + s.date.replace("/", "-"), "own-feat": (s.feat || []).join("、"), "own-secret": s.secret || "" }; for (const k in v) $(k).value = v[k];
+  const v = { "own-sp": s.sp, "own-name": s.name, "own-sex": s.sex, "own-place": s.place, "own-fix": s.fix, "own-age": s.age, "own-date": s.when, "own-feat": (s.feat || []).join("、"), "own-secret": s.secret || "" }; for (const k in v) $(k).value = v[k];
   drawOwn(); to("owner/2");
 };
 
@@ -315,7 +330,7 @@ function drawHome() {                                 // 首頁的圖：用示�
   try {
     const [d, n, p, f] = await Promise.all(["data.json", "notes.json", "photos.json", "ref.json"].map(u => fetch(u).then(r => r.json())));
     ref = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, { mean: v.mean, vec: v.emb.map(dec) }]));
-    all = d.map(x => { const o = { ...x, vec: x.emb.map(dec) }; return x.first ? { ...o, good: { img: x.img, vec: o.vec }, img: [x.first.img], vec: [dec(x.first.emb)] } : o; }); notes = n; loaded = true; again();
+    $("own-date").value = $("own-date").max = TODAY; all = d.map(x => { const o = slide({ ...x, vec: x.emb.map(dec) }); return x.first ? { ...o, good: { img: x.img, vec: o.vec }, img: [x.first.img], vec: [dec(x.first.emb)] } : o; }); notes = n; loaded = true; again();
     const where = i => p.find(x => x.name === i)?.sheet, home = [...new Set([by("o0").img[0], "n0", ...match(by("n0"), reports(by("n0")).filter(r => sameSex(by("n0"), r))).flatMap(t => t.r.img)].map(where))].filter(i => i != null);
     const FORM = ["own-sp", "own-name", "own-sex", "own-fix", "own-age", "own-date", "own-place", "own-feat", "own-secret"], hot = window.claude?.hot, demo = o => Object.fromEntries(Object.entries(o).filter(([k]) => /^n\d+(r\d+)?$/.test(k)));
     hot?.snapshot?.(() => ({ done: demo(S.done), seen: demo(S.seen), no: demo(S.no), shot: S.shot, at: location.hash, form: Object.fromEntries(FORM.map(i => [i, $(i).value])) }));
