@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>帶牠回家</title>
+<meta name="claude:search" content="收容所走失比對的可操作原型。先列出今天該先看哪幾隻，AI 再從飼主的走失通報裡挑出最像的幾張尋找啟事，標出結紮、年齡、日期有沒有矛盾，逐項列出哪裡像、哪裡不像，由人決定要不要聯絡飼主。也能上傳照片即時比對，並有準確率與資料來源說明。紅白配色，像貼在路邊的尋狗海報。">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110f);--ink:light-dark(#1b1412,#f6efeb);--soft:light-dark(#6a5c57,#b9aaa4);--red:light-dark(#d3261a,#e23a2c);--redink:light-dark(#b81c11,#ff8d80);--paper:light-dark(#fff,#221a17);--pole:light-dark(#efe7dd,#0f0b0a);--line:light-dark(#d9cfc6,#43352f);--sun:#ffd21f;--yes:light-dark(#0b6b3a,#6fdc9f);--no:light-dark(#b81c11,#ff8d80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:clamp(24px,3.4vw,34px);font-weight:900;line-height:1.2}h3{font-size:18px;font-weight:700}
+.band{padding:24px max(4vw,16px)}.in{max-width:1240px;margin:auto}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:4px;border:2px solid var(--ink);background:var(--paper);padding:8px 16px;font-weight:700}
+button.go{background:var(--red);border-color:var(--red);color:#fff}button:disabled{opacity:.45;cursor:default}
+button.link{border:0;background:none;text-decoration:underline;padding:8px 0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px #1b1412}
+img{display:block;max-width:100%}.soft{color:var(--soft)}small,.sm{font-size:14px}
+[hidden]{display:none!important}a{color:var(--redink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff}header .in{display:flex;flex-wrap:wrap;align-items:end;gap:12px 32px}
+header h1{font-size:clamp(34px,5vw,52px);font-weight:900;line-height:1.05}
+header .in>div{flex:1 1 320px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-weight:700;padding:10px 14px;min-height:44px;border-radius:4px}
+nav a[aria-current=page]{background:#fff;color:#b81c11}
+.demo{background:var(--sun);color:#1b1412;font-size:14px;padding:6px max(4vw,16px)}.demo p{max-width:1240px;margin:auto}
+</style>
+<header class="band"><div class="in">
+  <div><h1>帶牠回家</h1><p>貓狗一進收容所，AI 先翻完所有走失通報，再由你決定要打給誰。</p></div>
+  <nav aria-label="頁面"><a href="#shelter">收容所</a><a href="#owner">飼主通報</a><a href="#accuracy">準不準</a><a href="#about">怎麼做的</a></nav>
+</div></header>
+<div class="demo"><p>展示用原型。狗的照片是飼主公開授權的真實照片；貓的照片來自 Tzu-Yuan Lin 的公開資料集（CC BY 4.0，已裁切）；名字、性別、年齡、結紮、地點、日期、晶片和通報都是模擬的，沒有真的收容所或飼主。</p></div>
+
+<style>
+.queue{background:var(--pole)}
+.up{display:flex;gap:8px;flex-wrap:wrap}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:14px;overflow-x:auto;padding:4px 4px 10px;align-items:start;scroll-snap-type:x proximity}
+.grp{border-top:4px solid var(--ink);padding-top:8px;scroll-snap-align:start}.grp h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.grp h3 span{font-size:14px;font-weight:500}.grp>p{font-size:14px;color:var(--soft);margin-bottom:8px}
+.grp.shoot{border-color:var(--sun)}.grp.call{border-color:var(--red)}
+.strip button{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;width:100%;padding:0;margin-bottom:8px;overflow:hidden;text-align:left;border-color:transparent;font-weight:500;font-size:14px;line-height:1.4;align-items:center}
+.strip button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.strip img{width:60px;height:68px;object-fit:cover}.strip button span{padding:4px 8px 4px 0}.strip b{font-size:16px}
+.log{margin-top:8px}.log summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+.shot{margin-top:10px;padding:12px;background:var(--sun);color:#1b1412;font-size:15px}.shot.ok{background:var(--pole);color:var(--ink)}.shot button{margin-top:8px;color:var(--ink)}.shot button.go{color:#fff}.shot .sm{margin-top:8px}.btns{display:flex;flex-wrap:wrap;gap:0 8px}
+.bad{display:block;margin-top:6px;font-size:14px;font-weight:700;color:var(--no)}.bad::before{content:"矛盾："}
+#card select{min-height:36px;border:2px solid var(--ink);border-radius:4px;background:var(--paper)}
+.qh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;margin-bottom:12px;align-items:baseline}
+.desk{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+.card img{width:100%;max-height:380px;object-fit:contain;background:var(--pole)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:12px 0}dt{color:var(--soft)}dd{margin:0;font-weight:500}
+.posters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:16px;background:var(--pole);padding:18px 14px}
+.poster{padding:0 0 10px;border:0;border-radius:0;background:var(--paper);text-align:left;box-shadow:0 2px 6px #0003;font-weight:500;line-height:1.4;align-self:start}
+.poster[aria-pressed=true]{outline:4px solid var(--red);outline-offset:2px}
+.poster .top{display:block;background:var(--red);color:#fff;text-align:center;font-weight:900;font-size:22px;letter-spacing:.2em;text-indent:.2em;line-height:1.7}
+.poster img{width:100%;aspect-ratio:1;object-fit:cover}.poster .t{display:block;padding:8px 10px 0;font-size:14px}.poster .t b{font-size:18px;display:block}
+.lv{display:inline-block;padding:1px 8px;font-weight:700;font-size:14px;margin-top:6px;border:2px solid var(--ink)}
+.lv.a{background:var(--sun);color:#1b1412;border-color:var(--sun)}.lv.c{border-color:var(--line);color:var(--soft)}
+.say{border-top:4px solid var(--ink);padding-top:12px}.opt{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:6px;align-items:center}
+label.ck{display:flex;gap:8px;align-items:center;min-height:44px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+.stat{margin-top:14px;padding:12px 14px;background:var(--pole);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+@media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.card img{max-height:260px}.strip{grid-auto-columns:236px}}
+@media(max-width:760px){.posters{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:14px}.poster{flex:0 0 168px;scroll-snap-align:start}}
+</style>
+<main>
+<section id="v-shelter">
+  <div class="band queue"><div class="in">
+    <div class="qh"><h2>今天先看哪幾隻</h2><div class="up"><button data-up="狗">上傳狗的照片</button><button data-up="貓">上傳貓的照片</button></div></div>
+    <div class="strip" id="strip"></div>
+    <p id="tally" aria-live="polite"></p>
+    <details class="log"><summary>看這一批的記錄</summary><div class="scroll"><table><thead><tr><th>編號</th><th>種類</th><th>進所</th><th>晶片</th><th>比對到的通報</th><th>結果</th></tr></thead><tbody id="log"></tbody></table></div><p class="soft sm">入所的貓狗有多少是走失的，目前沒有官方統計。收容所每天照這樣記下來，就會開始有答案。原型的記錄重新整理就會清空。</p></details>
+    <input type="file" id="new-file" accept="image/*" hidden>
+    <p id="load-new" class="sm" role="status" aria-live="polite"></p>
+  </div></div>
+  <div class="band" id="desk"><div class="in desk">
+    <div class="card" id="card"></div>
+    <div>
+      <div class="say"><h2 id="verdict"></h2><p id="why" class="soft"></p>
+        <div class="opt"><label class="ck"><input type="checkbox" id="same-sex" checked>只比同性別的通報</label><span id="count" class="soft sm"></span></div></div>
+      <div class="posters" id="posters"></div>
+      <div id="state"></div>
+    </div>
+  </div></div>
+
+  <style>
+  .cmp{border-top:1px solid var(--line)}.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:14px;margin:16px 0}
+  .pair figure{margin:0}.pair figcaption{font-weight:700;margin-bottom:6px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .pair img{width:100%;height:clamp(130px,23vw,280px);object-fit:contain;background:var(--pole)}
+  .rows{display:grid;gap:0;margin:0;padding:0;list-style:none}.rows li{display:grid;grid-template-columns:96px 56px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+  .rows b{font-size:18px}.y{color:var(--yes)}.n{color:var(--no)}.q{color:var(--soft)}
+  .act{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.legal{font-size:14px;color:var(--soft);border-left:0;padding-top:12px;border-top:1px solid var(--line);max-width:80ch}
+  .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px}
+  textarea{width:100%;min-height:210px;padding:12px;border:2px solid var(--ink);border-radius:4px;background:var(--paper);line-height:1.6}
+  @media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}.pair>figure:first-child img{height:220px}.cols{grid-template-columns:minmax(0,1fr)}.rows li{grid-template-columns:64px 48px minmax(0,1fr)}}
+  </style>
+  <div class="band cmp" id="cmp"><div class="in">
+    <h2 id="cmp-h"></h2>
+    <div class="pair" id="pair"></div>
+    <div class="cols">
+      <div><h3>資料對得上嗎</h3><p class="soft sm">這裡只做提醒，不會自動剔除，因為兩邊的資料都可能填錯。</p><ul class="rows" id="facts" style="margin-bottom:28px"></ul>
+        <h3>哪裡像，哪裡不像</h3><p class="soft sm" id="note-src"></p><ul class="rows" id="rows"></ul>
+        <button id="ask" hidden>請 Claude 看圖比較</button><p id="ask-msg" class="sm" role="status"></p></div>
+      <div><h3 id="msg-h">先自己看過照片，再決定</h3>
+        <div class="act" id="act"></div>
+        <div id="draft" hidden><label for="msg" class="sm">給飼主的訊息草稿，可以改</label><textarea id="msg"></textarea>
+          <div class="act"><button class="go" id="sent">記為已聯絡</button><button id="copy">複製文字</button></div><p class="soft sm" id="copy-msg" role="status">原型不會真的寄出訊息。</p></div>
+      </div>
+    </div>
+    <p class="legal">AI 只負責縮小範圍，不能證明是同一隻。最後要由人核對，並請飼主本人確認。<br>本作品提供之資訊僅供輔助參考，不能取代獸醫師之診斷、治療或專業建議。貓犬之健康與營養需求可能因個體狀況而異，如有健康疑慮或需要調整飲食與照護方式，請諮詢合格獸醫師。</p>
+  </div></div>
+</section>
+
+<style>
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}.form label{font-weight:700;display:block}
+.form input,.form select{width:100%;min-height:44px;margin-top:6px;border:2px solid var(--ink);border-radius:4px;padding:8px 10px;background:var(--paper)}
+.slots{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.slots img{width:130px;height:130px;object-fit:cover;background:var(--pole)}
+.hits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:16px}.hits img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--pole)}
+@media(max-width:760px){.form{grid-template-columns:minmax(0,1fr)}.hits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="v-owner" hidden><div class="band"><div class="in">
+  <h2>我的貓或狗走丟了</h2>
+  <p class="soft">沒有晶片也能登記。放 1 到 3 張照片，不同角度最好。AI 會先比對現在收容所裡的貓狗，之後每次有新的進來也會再比一次。</p>
+  <div class="slots" id="slots"></div>
+  <div class="act"><button id="pick">選照片</button><button id="sample">用示範狗「花花」</button><button id="sample-cat">用示範貓「小虎」</button><input type="file" id="own-file" accept="image/*" multiple hidden></div>
+  <div class="form">
+    <label>種類<select id="own-sp"><option>狗</option><option>貓</option></select></label>
+    <label>名字<input id="own-name" maxlength="20" autocomplete="off"></label>
+    <label>性別<select id="own-sex"><option>母</option><option>公</option></select></label>
+    <label>結紮<select id="own-fix"><option>不確定</option><option>已結紮</option><option>沒結紮</option></select></label>
+    <label>年齡（歲）<input id="own-age" type="number" min="0" max="30" step="0.5" inputmode="decimal" placeholder="不清楚可以不填"></label>
+    <label>走失日期<input id="own-date" type="date" value="2026-12-30" max="2026-12-30"></label>
+    <label>走失地點<input id="own-place" maxlength="40" autocomplete="off" placeholder="例如：新北市中和區"></label>
+  </div>
+  <button class="go" id="report" disabled>送出通報並比對</button>
+  <p id="load-own" role="status" aria-live="polite"></p>
+  <div id="own-out" hidden style="margin-top:28px;scroll-margin-top:16px"><h2 id="own-h"></h2><p class="soft" id="own-p"></p><div class="hits" id="hits"></div>
+  <p class="legal" style="margin-top:20px">AI 只負責縮小範圍，不能證明是同一隻，請帶著照片到收容所親自確認。照片只在你的瀏覽器裡計算，不會上傳。<br>本作品提供之資訊僅供輔助參考，不能取代獸醫師之診斷、治療或專業建議。貓犬之健康與營養需求可能因個體狀況而異，如有健康疑慮或需要調整飲食與照護方式，請諮詢合格獸醫師。</p></div>
+</div></div></section>
+
+<style>
+.bars{display:grid;gap:22px;margin:24px 0}.bar b{display:block;font-size:18px}.track{display:flex;align-items:center;gap:12px;margin-top:6px}
+.track i{height:34px;background:var(--red);display:block}.track i.l{background:var(--ink)}.track span{font-weight:900;font-size:24px}
+.track>div{flex:1;background:var(--pole)}.prose{max-width:72ch;display:grid;gap:12px}.prose ul{margin:0;padding-left:1.2em}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:20px 0 32px}.steps div{background:var(--pole);padding:18px}.steps b{display:block;font-size:20px;margin-bottom:4px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="v-accuracy" hidden><div class="band"><div class="in">
+  <h2>30 隻以內，前 5 名有牠的機會約九成</h2>
+  <p class="soft">考題裡的貓狗，AI 訓練時都沒看過。三組考題的照片來源不同，不能直接互相比高低。</p>
+  <div class="two">
+    <div><h3 style="margin-top:20px">台灣收容所的狗，95 隻</h3><div class="bars">
+      <div class="bar"><b>從 30 隻裡找</b><div class="track"><div><i style="width:93%"></i></div><span>93%</span></div></div>
+      <div class="bar"><b>從 100 隻裡找</b><div class="track"><div><i style="width:86%"></i></div><span>86%</span></div></div>
+      <div class="bar"><b>從 100 隻裡找，改看前 10 名</b><div class="track"><div><i style="width:89%"></i></div><span>89%</span></div></div></div></div>
+    <div><h3 style="margin-top:20px">飼主自拍的狗，400 隻</h3><div class="bars">
+      <div class="bar"><b>從 30 隻裡找</b><div class="track"><div><i class="l" style="width:99%"></i></div><span>99%</span></div></div>
+      <div class="bar"><b>從 100 隻裡找</b><div class="track"><div><i class="l" style="width:94%"></i></div><span>94%</span></div></div></div></div>
+    <div><h3 style="margin-top:20px">日本待送養的貓，59 隻</h3><div class="bars">
+      <div class="bar"><b>從 30 隻裡找</b><div class="track"><div><i class="l" style="width:94%"></i></div><span>94%</span></div></div>
+      <div class="bar"><b>從 100 隻裡找</b><div class="track"><div><i class="l" style="width:82%"></i></div><span>82%</span></div></div></div></div>
+  </div>
+  <div class="prose">
+    <p>算法：給 AI 飼主的照片，看牠本尊有沒有排進前 5 名。台灣那組先用性別篩過；貓那組只算背景明顯不同的照片，沒有用性別篩。</p>
+    <h3>為什麼有時列 5 份，有時列 10 份</h3>
+    <p>名單越長越容易漏。所以 30 份以內列 5 份，超過 30 份就列 10 份。依農業部 2026/12/30 的名單，20 個縣市裡有 17 個，30 天內新進、還在所裡的狗不超過 25 隻，另外三個是 54、77 和 99 隻。同一天的名單上，有新進貓的 24 間收容所，22 間不超過 30 隻。</p>
+    <h3>還做不好的地方</h3>
+    <ul>
+      <li>深色狗比較難。從 100 隻裡找，深色 79%，淺色 94%。</li>
+      <li>我們看過台灣那組常常找不到的 13 隻：5 隻是 AI 真的認錯（黑狗和虎斑），4 隻是幼犬長大了，3 隻是照片看不清楚，1 隻是考題本身配錯。所以照片不清楚時，會請收容所重拍。</li>
+      <li>自動檢查照片會漏。拿 320 張入所照來試，3 張很糟的只抓到 2 張，還多標了 24 張。所以上傳後會再請人看一眼。</li>
+      <li>台灣那組的「飼主照片」是收容所或志工拍的生活照。</li>
+      <li>還沒有確認成功的真實案例。2026/12/30 我們拿 386 筆有照片的官方遺失啟事，比對全國收容所在所的 3,195 隻貓狗，目前沒有一隻得到確認。這些照片只在內部測試，沒有放進來。</li>
+      <li>樣本只有 95 隻，所以 93% 的合理範圍是 88% 到 97%，86% 是 79% 到 92%。</li>
+      <li>貓的成績來自日本家貓，幼貓偏多，還沒有用台灣收容所的入所照測過。深色貓比較容易認錯，花紋相近的虎斑貓也會互相排在前面。</li>
+      <li>這個網頁為了在瀏覽器裡跑，用的是輕量版。同樣的考題，台灣狗是 92% 和 82%，飼主自拍狗是 98% 和 90%，貓是 96% 和 82%。</li>
+    </ul>
+    <h3>「很像」是什麼意思</h3>
+    <p>我們拿沒有人通報的去試（狗用 60 份通報，貓用 30 份），大約每 10 隻才有 1 隻會被誤標成「很像」。標「不太像」也不代表一定不是，所以每次都會把前 5 名或前 10 名列出來。</p>
+    <h3>資料矛盾怎麼判斷</h3>
+    <p>性別不同、通報已結紮但進所的沒結紮、一隻幼年一隻成年、進所比走失還早，標成「矛盾」。差 5 歲以上、相距 10 公里以上，標成「注意」；這兩個數字是我們自己訂的，還沒有用真實案例驗證。AI 的排序不會因為這些改變。示範裡哪幾隻有矛盾，是我們安排來展示這個功能的，不能當成效果。</p>
+    <h3>長得很常見的，標準更嚴</h3>
+    <p>黃色拉布拉多、全黑狗、棕色虎斑貓這類長相，很容易認錯。所以 AI 會先拿新進的狗跟 200 隻不相干的狗比一次（貓是 84 隻），如果跟很多隻都像，就提高標準。</p>
+    <p>用飼主自拍的狗模擬：最容易撞臉的那四分之一，被誤標「很像」的比例從 21% 降到 9%。代價是其他狗從 6% 升到 10%。真的是牠時標成「很像」的比例從 38% 變 42%，所以沒標「很像」的也要看。</p>
+  </div>
+</div></div></section>
+
+<section id="v-about" hidden><div class="band"><div class="in">
+  <h2>AI 縮小範圍，人做決定</h2>
+  <div class="steps"><div><b>先掃晶片</b>掃得到、也聯絡得上，就直接通知飼主，不用 AI。</div><div><b>找出貓狗</b>從照片裡框出貓或狗，去掉旁邊的背景。</div><div><b>比對通報</b>把每隻變成 512 個數字，跟所有走失通報比，列出最像的 5 到 10 份。</div><div><b>逐項看</b>標出結紮、年齡、日期有沒有矛盾，再看耳朵、花紋哪裡像，由人決定。</div></div>
+  <div class="prose" style="margin-bottom:36px"><h3>有晶片，為什麼還需要這個？</h3>
+    <p><b>沒有晶片的貓狗，不在官方的遺失啟事裡。</b>農業部公開的寵物遺失啟事，2026/12/30 有 1,025 筆，每一筆都有晶片號碼。我們的飼主通報不需要晶片，有照片就能登記。</p>
+    <p>而進收容所的貓狗，很多掃不到晶片。臺中市公告的 2026/12/17 到 12/30，民眾撿到送來的 62 隻裡，58 隻沒有晶片紀錄。這是一個縣市兩週的資料，不能代表全國。</p>
+    <p>就算有晶片，網路上也不一定查得到。我們抽查臺南市動物之家近期進所的 219 隻，全國收容系統上的晶片欄都是空白。這不代表牠們都沒有晶片，只代表別人從網路上看不到。</p>
+    <p>沒有晶片，就要靠飼主自己看到公告。2020 年有一隻米格魯在五股被送進收容所，沒有晶片，公告 7 天沒人認領後被認養到台東，飼主後來才<a href="https://www.apatw.org/project-article/11920">在臉書上看到牠</a>。</p>
+    <p>農業部統計，2025 年全國因捕捉或民眾撿到而入所的貓狗有 25,208 隻，由飼主領回的有 2,906 隻，約 11.5%（我們用月報細項加總）。其餘的有多少是走失的，沒有官方統計，所以我們不會說牠們都是走丟的。</p></div>
+  <div class="scroll"><table><thead><tr><th>用了什麼</th><th>來源與授權</th></tr></thead><tbody>
+    <tr><td>畫面上的狗照片，以及訓練</td><td><a href="https://doi.org/10.7910/DVN/LVTRLG">DogReID-1553</a>，CC0 1.0</td></tr>
+    <tr><td>訓練用的狗照片</td><td><a href="https://www.lirmm.fr/YT-BB-Dog_Sibetan/">YT-BB-Dog</a>，CC BY 4.0</td></tr>
+    <tr><td>畫面上的貓照片（已裁切），以及訓練</td><td><a href="https://www.kaggle.com/datasets/timost1234/cat-individuals">Cat Individual Images</a>（Tzu-Yuan Lin），CC BY 4.0</td></tr>
+    <tr><td>貓的測試照片（只測試，不展示、不訓練）</td><td><a href="https://www.kaggle.com/datasets/cronenberg64/cat-re-identification-image-dataset">Cat Re-Identification Image Dataset</a>，標示 MIT，照片來自送養網站</td></tr>
+    <tr><td>辨識的底層模型</td><td>DINOv2（Meta），Apache 2.0；我們再用上面的照片訓練</td></tr>
+    <tr><td>從照片找出貓狗</td><td>YOLOS-tiny，Apache 2.0</td></tr>
+    <tr><td>在瀏覽器執行模型</td><td>ONNX Runtime Web，MIT</td></tr>
+    <tr><td>示範的「照片太暗」</td><td>把上面 DogReID-1553 的一張照片調暗、模糊、畫上籠條，不是真的入所照</td></tr>
+    <tr><td>哪裡像、哪裡不像的文字</td><td>Claude（Anthropic）看圖寫的。示範的貓狗是預先寫好的；這個版本上傳的照片不會產生文字</td></tr>
+    <tr><td>字型</td><td>Noto Sans TC，SIL OFL 1.1</td></tr>
+  </tbody></table></div>
+  <div class="prose" style="margin-top:20px"><p>這個原型的程式與文字由 AI（Claude）協助製作。真實收容所的照片沒有放進來，因為還沒取得展示授權。</p><p>你上傳的照片在自己的瀏覽器裡計算，不會存起來，也不會傳出去。</p></div>
+</div></div></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
