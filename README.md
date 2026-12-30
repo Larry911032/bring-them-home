@@ -26,14 +26,14 @@ python3 -m http.server 8000
 | `ref.json` | 不相干貓狗的特徵，用來判斷長相常不常見 |
 
 ## 準不準
-成績、考法與還做不好的地方，寫在網頁的「準不準」頁。目前還沒有確認成功的真實案例。
+成績、考法與還做不好的地方，寫在網頁的「準不準」頁。目前還沒有確認成功的真實案例。考試與訓練的程式在 `eval/`，照片請到下面的來源下載。
 
 ## 來源與授權
 | 項目 | 來源 | 授權 |
 |---|---|---|
 | 狗照片（展示與訓練） | [DogReID-1553](https://doi.org/10.7910/DVN/LVTRLG) | CC0 1.0 |
 | 狗照片（只用於訓練） | [YT-BB-Dog](https://www.lirmm.fr/YT-BB-Dog_Sibetan/) | CC BY 4.0 |
-| 貓照片（展示與訓練，已裁切） | [Cat Individual Images](https://www.kaggle.com/datasets/timost1234/cat-individuals)，Tzu-Yuan Lin | CC BY 4.0 |
+| 貓照片（展示與訓練，已裁切） | [Cat Individual Images](https://www.kaggle.com/datasets/timost1234/cat-individuals)，Tzu-Yuan Lin | CC BY 4.0，作者說明大多拍自雙北的公私立收容所 |
 | 辨識模型 | 以 Meta 的 DINOv2-small 再訓練 | Apache 2.0 |
 | 偵測模型 | YOLOS-tiny，轉成半精度 | Apache 2.0 |
 | 瀏覽器執行環境 | ONNX Runtime Web 1.20.1 | MIT |
@@ -42,7 +42,7 @@ python3 -m http.server 8000
 `n4-dark.jpg` 是把 DogReID-1553 的一張照片調暗、模糊、畫上籠條做的示範，不是真的入所照。
 
 ## AI 使用揭露
-程式、文字與模型訓練由 Claude（Anthropic）協助製作，題目方向與取捨由參賽者決定。
+程式、模型訓練與文字主要由 Claude（Anthropic）製作。題目方向、選題標準與取捨由參賽者決定，並試用、質疑和要求修改。
 
 ## 提醒
 AI 只負責縮小範圍，不能證明是同一隻。本作品提供之資訊僅供輔助參考，不能取代獸醫師之診斷、治療或專業建議。

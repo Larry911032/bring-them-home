@@ -73,7 +73,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px}input[type=chec
 <main>
 <section id="v-shelter">
   <div class="band queue"><div class="in">
-    <div class="qh"><h2>今天先看哪幾隻</h2><div class="up"><button data-up="狗">上傳狗的照片</button><button data-up="貓">上傳貓的照片</button></div></div>
+    <div class="qh"><div><h2>今天先看哪幾隻</h2><p class="soft sm">分組只是先後順序。AI 會漏，所以每隻都要看過前幾名，再按「都不是」。</p></div><div class="up"><button data-up="狗">上傳狗的照片</button><button data-up="貓">上傳貓的照片</button></div></div>
     <div class="strip" id="strip"></div>
     <p id="tally" aria-live="polite"></p>
     <details class="log"><summary>看這一批的記錄</summary><div class="scroll"><table><thead><tr><th>編號</th><th>種類</th><th>進所</th><th>晶片</th><th>比對到的通報</th><th>結果</th></tr></thead><tbody id="log"></tbody></table></div><p class="soft sm">入所的貓狗有多少是走失的，目前沒有官方統計。收容所每天照這樣記下來，就會開始有答案。原型的記錄重新整理就會清空。</p></details>
@@ -133,7 +133,7 @@ label.ck{display:flex;gap:8px;align-items:center;min-height:44px}input[type=chec
   <div class="form">
     <label>種類<select id="own-sp"><option>狗</option><option>貓</option></select></label>
     <label>名字<input id="own-name" maxlength="20" autocomplete="off"></label>
-    <label>性別<select id="own-sex"><option>母</option><option>公</option></select></label>
+    <label>性別<select id="own-sex"><option>不確定</option><option>母</option><option>公</option></select></label>
     <label>結紮<select id="own-fix"><option>不確定</option><option>已結紮</option><option>沒結紮</option></select></label>
     <label>年齡（歲）<input id="own-age" type="number" min="0" max="30" step="0.5" inputmode="decimal" placeholder="不清楚可以不填"></label>
     <label>走失日期<input id="own-date" type="date" value="2026-12-30" max="2026-12-30"></label>
@@ -155,37 +155,30 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
 @media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="v-accuracy" hidden><div class="band"><div class="in">
-  <h2>30 隻以內，前 5 名有牠的機會約九成</h2>
-  <p class="soft">考題裡的貓狗，AI 訓練時都沒看過。三組考題的照片來源不同，不能直接互相比高低。</p>
+  <h2>公開照片考九成，收容所現場會比較低</h2>
+  <p class="soft">指標是「列出的前 5 名裡有牠」。考題裡的貓狗，AI 訓練時都沒看過，但照片比收容所拍的清楚。</p>
   <div class="two">
-    <div><h3 style="margin-top:20px">台灣收容所的狗，95 隻</h3><div class="bars">
-      <div class="bar"><b>從 30 隻裡找</b><div class="track"><div><i style="width:93%"></i></div><span>93%</span></div></div>
-      <div class="bar"><b>從 100 隻裡找</b><div class="track"><div><i style="width:86%"></i></div><span>86%</span></div></div>
-      <div class="bar"><b>從 100 隻裡找，改看前 10 名</b><div class="track"><div><i style="width:89%"></i></div><span>89%</span></div></div></div></div>
     <div><h3 style="margin-top:20px">飼主自拍的狗，400 隻</h3><div class="bars">
-      <div class="bar"><b>從 30 隻裡找</b><div class="track"><div><i class="l" style="width:99%"></i></div><span>99%</span></div></div>
-      <div class="bar"><b>從 100 隻裡找</b><div class="track"><div><i class="l" style="width:94%"></i></div><span>94%</span></div></div></div></div>
-    <div><h3 style="margin-top:20px">日本待送養的貓，59 隻</h3><div class="bars">
-      <div class="bar"><b>從 30 隻裡找</b><div class="track"><div><i class="l" style="width:94%"></i></div><span>94%</span></div></div>
-      <div class="bar"><b>從 100 隻裡找</b><div class="track"><div><i class="l" style="width:82%"></i></div><span>82%</span></div></div></div></div>
+      <div class="bar"><b>從 30 隻裡找</b><div class="track"><div><i style="width:98%"></i></div><span>98%</span></div></div>
+      <div class="bar"><b>從 100 隻裡找</b><div class="track"><div><i style="width:90%"></i></div><span>90%</span></div></div></div></div>
+    <div><h3 style="margin-top:20px">台北的貓，130 隻，只給最不像的兩張</h3><div class="bars">
+      <div class="bar"><b>從 30 隻裡找</b><div class="track"><div><i class="l" style="width:96%"></i></div><span>96%</span></div></div>
+      <div class="bar"><b>從 100 隻裡找</b><div class="track"><div><i class="l" style="width:91%"></i></div><span>91%</span></div></div></div></div>
   </div>
   <div class="prose">
-    <p>算法：給 AI 飼主的照片，看牠本尊有沒有排進前 5 名。台灣那組先用性別篩過；貓那組只算背景明顯不同的照片，沒有用性別篩。</p>
+    <p>狗的成績是這個網頁用的輕量版，沒有先用性別篩。貓的是完整版，輕量版沒有考過這一組。</p>
     <h3>為什麼有時列 5 份，有時列 10 份</h3>
-    <p>名單越長越容易漏。所以 30 份以內列 5 份，超過 30 份就列 10 份。依農業部 2026/12/30 的名單，20 個縣市裡有 17 個，30 天內新進、還在所裡的狗不超過 25 隻，另外三個是 54、77 和 99 隻。同一天的名單上，有新進貓的 24 間收容所，22 間不超過 30 隻。</p>
+    <p>名單越長越容易漏。所以 30 份以內列 5 份，超過 30 份就列 10 份。農業部公開的寵物遺失啟事，最近 60 天、同一個縣市、同性別的，狗最多 15 份，貓最多 24 份。先比同縣市和最近的通報，再往外擴大，名單就不會太長。沒有晶片的通報不在這份啟事裡，實際會多一些。</p>
     <h3>還做不好的地方</h3>
     <ul>
-      <li>深色狗比較難。從 100 隻裡找，深色 79%，淺色 94%。</li>
-      <li>我們看過台灣那組常常找不到的 13 隻：5 隻是 AI 真的認錯（黑狗和虎斑），4 隻是幼犬長大了，3 隻是照片看不清楚，1 隻是考題本身配錯。所以照片不清楚時，會請收容所重拍。</li>
+      <li>狗的考題照片和訓練照片來自同一個資料集，只是換成沒看過的狗和不同場景，所以真實情況會比較難。</li>
+      <li>貓的考題裡，很多照片可能是同一次拍的，成績會偏高，只能說初步看來可行。</li>
+      <li><b>收容所現場的成績會比上面低。</b>我們早期用台灣收容所的狗試過，明顯比較差，深色狗更差。那批生活照還沒取得授權，已經停止使用，也不列數字，等拿到同意再正式考一次。</li>
+      <li>還沒有確認成功的真實案例。2026/12/30 我們拿 386 筆有照片的官方遺失啟事，比對全國收容系統上 9 月以後建立照片、還在所的 3,195 隻貓狗，目前沒有一隻得到確認。那些啟事的貓狗都有晶片，通常進所就會掃到，所以本來就很難靠 AI 找到。</li>
       <li>自動檢查照片會漏。拿 320 張入所照來試，3 張很糟的只抓到 2 張，還多標了 24 張。所以上傳後會再請人看一眼。</li>
-      <li>台灣那組的「飼主照片」是收容所或志工拍的生活照。</li>
-      <li>還沒有確認成功的真實案例。2026/12/30 我們拿 386 筆有照片的官方遺失啟事，比對全國收容所在所的 3,195 隻貓狗，目前沒有一隻得到確認。這些照片只在內部測試，沒有放進來。</li>
-      <li>樣本只有 95 隻，所以 93% 的合理範圍是 88% 到 97%，86% 是 79% 到 92%。</li>
-      <li>貓的成績來自日本家貓，幼貓偏多，還沒有用台灣收容所的入所照測過。深色貓比較容易認錯，花紋相近的虎斑貓也會互相排在前面。</li>
-      <li>這個網頁為了在瀏覽器裡跑，用的是輕量版。同樣的考題，台灣狗是 92% 和 82%，飼主自拍狗是 98% 和 90%，貓是 96% 和 82%。</li>
     </ul>
     <h3>「很像」是什麼意思</h3>
-    <p>我們拿沒有人通報的去試（狗用 60 份通報，貓用 30 份），大約每 10 隻才有 1 隻會被誤標成「很像」。標「不太像」也不代表一定不是，所以每次都會把前 5 名或前 10 名列出來。</p>
+    <p>我們拿沒有人通報的去試（狗用 60 份通報，貓用 30 份），大約每 10 到 20 隻會有 1 隻被誤標成「很像」，看照片來源而定。通報越多越容易撞臉：同樣的標準，250 份狗通報時，會變成每 5 隻誤標 1 隻。所以通報變多時，標準會自動變嚴。標「不太像」也不代表一定不是，所以每次都會把前 5 名或前 10 名列出來。</p>
     <h3>資料矛盾怎麼判斷</h3>
     <p>性別不同、通報已結紮但進所的沒結紮、一隻幼年一隻成年、進所比走失還早，標成「矛盾」。差 5 歲以上、相距 10 公里以上，標成「注意」；這兩個數字是我們自己訂的，還沒有用真實案例驗證。AI 的排序不會因為這些改變。示範裡哪幾隻有矛盾，是我們安排來展示這個功能的，不能當成效果。</p>
     <h3>長得很常見的，標準更嚴</h3>
@@ -196,7 +189,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
 
 <section id="v-about" hidden><div class="band"><div class="in">
   <h2>AI 縮小範圍，人做決定</h2>
-  <div class="steps"><div><b>先掃晶片</b>掃得到、也聯絡得上，就直接通知飼主，不用 AI。</div><div><b>找出貓狗</b>從照片裡框出貓或狗，去掉旁邊的背景。</div><div><b>比對通報</b>把每隻變成 512 個數字，跟所有走失通報比，列出最像的 5 到 10 份。</div><div><b>逐項看</b>標出結紮、年齡、日期有沒有矛盾，再看耳朵、花紋哪裡像，由人決定。</div></div>
+  <div class="steps"><div><b>先掃晶片</b>掃得到、也聯絡得上，就直接通知飼主，不用 AI。</div><div><b>找出貓狗</b>從照片裡框出貓或狗，去掉旁邊的背景。</div><div><b>比對通報</b>把每隻變成 512 個數字，跟所有走失通報比，列出最像的 5 到 10 份。</div><div><b>逐項看</b>標出結紮、年齡、日期有沒有矛盾，再看照片哪裡像，由人決定。這個網站只有示範的貓狗附比較文字。</div></div>
   <div class="prose" style="margin-bottom:36px"><h3>有晶片，為什麼還需要這個？</h3>
     <p><b>沒有晶片的貓狗，不在官方的遺失啟事裡。</b>農業部公開的寵物遺失啟事，2026/12/30 有 1,025 筆，每一筆都有晶片號碼。我們的飼主通報不需要晶片，有照片就能登記。</p>
     <p>而進收容所的貓狗，很多掃不到晶片。臺中市公告的 2026/12/17 到 12/30，民眾撿到送來的 62 隻裡，58 隻沒有晶片紀錄。這是一個縣市兩週的資料，不能代表全國。</p>
@@ -207,7 +200,6 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
     <tr><td>畫面上的狗照片，以及訓練</td><td><a href="https://doi.org/10.7910/DVN/LVTRLG">DogReID-1553</a>，CC0 1.0</td></tr>
     <tr><td>訓練用的狗照片</td><td><a href="https://www.lirmm.fr/YT-BB-Dog_Sibetan/">YT-BB-Dog</a>，CC BY 4.0</td></tr>
     <tr><td>畫面上的貓照片（已裁切），以及訓練</td><td><a href="https://www.kaggle.com/datasets/timost1234/cat-individuals">Cat Individual Images</a>（Tzu-Yuan Lin），CC BY 4.0</td></tr>
-    <tr><td>貓的測試照片（只測試，不展示、不訓練）</td><td><a href="https://www.kaggle.com/datasets/cronenberg64/cat-re-identification-image-dataset">Cat Re-Identification Image Dataset</a>，標示 MIT，照片來自送養網站</td></tr>
     <tr><td>辨識的底層模型</td><td>DINOv2（Meta），Apache 2.0；我們再用上面的照片訓練</td></tr>
     <tr><td>從照片找出貓狗</td><td>YOLOS-tiny，Apache 2.0</td></tr>
     <tr><td>在瀏覽器執行模型</td><td>ONNX Runtime Web，MIT</td></tr>
@@ -215,7 +207,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
     <tr><td>哪裡像、哪裡不像的文字</td><td>Claude（Anthropic）看圖寫的。示範的貓狗是預先寫好的；這個版本上傳的照片不會產生文字</td></tr>
     <tr><td>字型</td><td>Noto Sans TC，SIL OFL 1.1</td></tr>
   </tbody></table></div>
-  <div class="prose" style="margin-top:20px"><p>這個原型的程式與文字由 AI（Claude）協助製作。真實收容所的照片沒有放進來，因為還沒取得展示授權。</p><p>你上傳的照片在自己的瀏覽器裡計算，不會存起來，也不會傳出去。</p></div>
+  <div class="prose" style="margin-top:20px"><p>這個原型的程式、模型訓練與文字主要由 AI（Claude）製作，題目方向與取捨由參賽者決定。貓的照片出自公開授權的資料集，作者說明大多拍自雙北的收容所；除此之外，沒有放任何收容所或飼主的照片。</p><p>你上傳的照片在自己的瀏覽器裡計算，不會存起來，也不會傳出去。</p></div>
 </div></div></section>
 </main>
 <script src="app.js"></script>
