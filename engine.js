@@ -4,7 +4,7 @@ ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = new URL("ort/", self.location.href).href;
 let find, reid, side;
 const parts = [["model/find.bin"], ["model/reid-0.bin", "model/reid-1.bin", "model/reid-2.bin"]];
-const TOTAL = 14935877;
+const TOTAL = 59179110;
 async function load() {
   let got = 0;
   const grab = async (urls) => {
