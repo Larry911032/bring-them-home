@@ -30,7 +30,7 @@ python3 -m http.server 8000
 | `dev/`、`eval/` | 測試網頁的程式與修改步驟；訓練與考試模型的程式 |
 
 ## 準不準
-成績、考法與還做不好的地方，寫在網頁的「準不準」頁。目前還沒有確認成功的真實案例。考試與訓練的程式在 `eval/`，照片請到下面的來源下載。
+成績、考法與還做不好的地方，寫在網頁的「準不準」頁。2026/12/31 用桃園的真實收容所照片考過：62 隻、晶片證實，30 隻裡找 93% 排進前 5 名。飼主照對收容所照的真實案例有 1 個（潭潭）。還沒有靠這個工具找到飼主的案例。考試與訓練的程式在 `eval/`，照片請到下面的來源下載。
 
 ## 來源與授權
 | 項目 | 來源 | 授權 |
@@ -44,6 +44,8 @@ python3 -m http.server 8000
 | 瀏覽器執行環境 | ONNX Runtime Web 1.20.1 | MIT |
 | 判斷照片有沒有橫躺 | 自己訓練的小分類器，用上面的貓照片和 YT-BB-Dog | 照片授權同上 |
 | 走失與收容的統計數字 | 農業部 2026「[寵物遺失啟事](https://data.gov.tw/dataset/77682)」「[動物認領養](https://data.gov.tw/dataset/85903)」「[全國公立動物收容所收容處理情形統計表（細項）](https://data.gov.tw/dataset/73396)」 | [政府資料開放授權條款第 1 版](https://data.gov.tw/license) |
+| 桃園的收容所照片（考試，和 `case-shelter.jpg`） | 桃園市動物保護教育園區[歷年入園犬貓](https://taw.tycg.gov.tw/X16_FResults.aspx) | 桃園市政府[政府網站資料開放宣告](https://www.tycg.gov.tw/cp.aspx?n=5847&s=1314)，政府資料開放授權條款第 1 版 |
+| `case-owner.jpg` | 農業部 2026「[寵物遺失啟事](https://data.gov.tw/dataset/77682)」 | 政府資料開放授權條款第 1 版 |
 | 高雄市的走失與拾獲登記 | 高雄市動物保護處[失蹤查詢、拾獲查詢](https://livestock.kcg.gov.tw/PickupSearchC001120.aspx?appname=PickupSearchC001120) | 該網站[資料開放宣告](https://livestock.kcg.gov.tw/Others/ZiliaoKaifang.htm) |
 | 算距離用的各區中心點 | 內政部國土測繪中心「[鄉鎮市區界線(TWD97經緯度)](https://data.gov.tw/dataset/7441)」，取自 taiwan-atlas 2021.9.20，中心點由我們計算 | 政府資料開放授權條款第 1 版；MIT |
 | 字型 | Noto Sans TC | SIL OFL 1.1 |

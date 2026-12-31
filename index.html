@@ -51,7 +51,7 @@ header a{color:#fff;text-decoration:none;font-weight:700;min-height:44px;display
 @media(max-width:600px){.sheet .mid{grid-template-columns:minmax(0,1fr)}.sheet .mid img{height:clamp(130px,26vh,230px);height:clamp(130px,26svh,230px);object-position:50% 40%}.sheet .say{padding:14px 18px 20px}.sheet .top{font-size:30px}.tabs{grid-template-columns:minmax(0,1fr)}.tabs a{padding:14px 18px 16px}.tabs a+a{border-left:0}.tabs b{font-size:23px}.how{grid-template-columns:minmax(0,1fr);gap:22px}.how .pic{height:120px}}
 </style>
 <header><div class="in"><a class="brand" href="#home">帶牠回家</a><a class="wide" href="#accuracy">準不準</a><a class="wide" href="#about">怎麼做的</a></div></header>
-<p class="demo">示範用，貓狗的資料都是模擬的。<a href="#about">詳細</a></p>
+<p class="demo">示範名單上的貓狗資料都是模擬的。<a href="#about">詳細</a></p>
 <main>
 
 <section data-view="home">
@@ -70,7 +70,7 @@ header a{color:#fff;text-decoration:none;font-weight:700;min-height:44px;display
       <li><div class="pic" id="how3"></div><h3>核對，再聯絡飼主</h3><p>對照片、對特徵。AI 不會自己決定，也不會自己聯絡。</p></li>
     </ol>
     <h2 style="margin-top:44px">想多了解</h2>
-    <div class="rows"><a class="item" href="#accuracy"><span><b>準不準</b><small>30 隻裡找約九成，收容所現場還沒考過</small></span><i class="chev"></i></a><a class="item" href="#about"><span><b>怎麼做的</b><small>AI 做了什麼、資料和照片從哪裡來</small></span><i class="chev"></i></a></div></div></div>
+    <div class="rows"><a class="item" href="#accuracy"><span><b>準不準</b><small>30 隻裡找約九成，用真實收容所照片考過</small></span><i class="chev"></i></a><a class="item" href="#about"><span><b>怎麼做的</b><small>AI 做了什麼、資料和照片從哪裡來</small></span><i class="chev"></i></a></div></div></div>
 </section>
 
 <style>
@@ -194,14 +194,27 @@ textarea{width:100%;min-height:250px;padding:14px;border:2px solid var(--ink);bo
 .track i{height:34px;background:var(--red);display:block}.track i.l{background:var(--ink)}.track i.g{background:var(--soft)}.track span{font-weight:900;font-size:24px}
 .track>div{flex:1;background:var(--pole)}.prose{max-width:72ch;display:grid;gap:12px}.prose ul{margin:0;padding-left:1.2em}.qa{gap:0}.qa>p{margin-bottom:16px}.qa details.more{margin:0}.qa details.more summary{text-decoration:none;gap:14px;min-height:60px;list-style:none}.qa summary::-webkit-details-marker{display:none}.qa summary::after{content:"";flex:none;width:11px;height:11px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px);margin-left:auto;margin-right:4px}.qa details[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}.qa details>:not(summary){margin-bottom:12px}.qa details>:last-child{margin-bottom:22px}.qa li+li{margin-top:6px}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}.scroll{overflow-x:auto}
+.case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.76fr);gap:12px;max-width:760px;margin:14px 0 18px}.case img{width:100%;height:clamp(180px,36vw,330px);object-fit:cover;object-position:50% 25%;background:var(--pole)}.case figcaption{font-size:15px;margin-top:6px}@media(max-width:520px){.case{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
 .two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:20px 0 32px}.flow div{background:var(--pole);padding:18px}.flow b{display:block;font-size:20px;margin-bottom:4px}
 @media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.src thead{display:none}.src tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.src td{display:block;border:0;padding:0}.src td:first-child{font-weight:700}}
 </style>
 <section data-view="accuracy" hidden><div class="band"><div class="in">
   <a class="back" href="#home">回首頁</a>
-  <h2 tabindex="-1">30 隻裡找，90% 到 98% 排進前 5 名。收容所現場還沒考過</h2>
-  <p class="soft">指標是「列出的前 5 名裡有牠」。考題裡的貓狗，AI 訓練時都沒看過。三組都用這個網頁上的輕量版，沒有先用性別篩。</p>
+  <h2 tabindex="-1">真實收容所照片，30 隻裡找，93% 排進前 5 名</h2>
+  <p class="soft">指標是「列出的前 5 名裡有牠」。考題裡的貓狗，AI 訓練時都沒看過。每一組都用這個網頁上的輕量版，沒有先用性別篩。</p>
+  <h3 style="margin-top:28px">桃園的收容所照片，62 隻，晶片證實</h3>
+  <div class="bars" style="max-width:760px">
+    <div class="bar"><b>從 30 隻裡找</b><div class="track"><div><i style="width:93%"></i></div><span>93%</span></div></div>
+    <div class="bar"><b>從 100 隻裡找</b><div class="track"><div><i style="width:80%"></i></div><span>80%</span></div></div></div>
+  <div class="prose"><p>有些貓狗進過桃園市動物保護教育園區不只一次，每次都重新拍照，晶片號碼一樣，就是同一隻。我們拿最近一次的照片當題目，去找牠第一次進園的照片，兩次相隔 7 天到 994 天。</p>
+    <p>30 隻裡找：狗 40 隻是 94%（可能範圍 87% 到 99%），貓 22 隻是 91%（81% 到 98%）。只看第 1 名就是牠的，是 67%。</p>
+    <p><b>限制：</b>這是收容所照片對收容所照片，不是飼主拍的。只有 62 隻，範圍很寬。小時候進園、長大又進園的，還有剃毛前後的，最容易認錯。</p></div>
+  <h3 style="margin-top:36px">飼主照對收容所照，1 個真實案例</h3>
+  <div class="case"><figure><img src="case-owner.jpg" width="600" height="794" alt="飼主拍的豹貓，坐在家裡的磁磚地上抬頭看"><figcaption>飼主拍的，放在走失啟事上</figcaption></figure><figure><img src="case-shelter.jpg" width="900" height="675" alt="同一隻豹貓，坐在收容所的不鏽鋼籠裡"><figcaption>收容所拍的，2026/10/13 進園</figcaption></figure></div>
+  <div class="prose"><p>豹貓潭潭，2026/10/13 走失，同一天進了桃園的園區。晶片號碼證實是同一隻。走失之後進園的 79 隻貓裡，AI 把牠排第 1。</p>
+    <p><b>這不是我們幫牠找到家。</b>牠有晶片，園區本來就知道牠有飼主。只有 1 隻，不能算準確率。跟全國 180 隻貓比時，這個輕量版把牠排第 3；標籤也只會寫「不太像」，要看排名才找得到。另外有 1 隻狗也對上晶片，但收容時是小狗，飼主的照片又沒拍到臉，不能比。</p></div>
+  <h2 style="margin-top:48px">其他三組考題</h2>
   <div class="two">
     <div><h3 style="margin-top:20px">飼主自拍的狗，400 隻</h3><div class="bars">
       <div class="bar"><b>從 30 隻裡找</b><div class="track"><div><i style="width:98%"></i></div><span>98%</span></div></div>
@@ -214,12 +227,12 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
       <div class="bar"><b>從 59 隻裡找</b><div class="track"><div><i class="g" style="width:78%"></i></div><span>78%</span></div></div></div></div>
   </div>
   <div class="prose qa">
-    <p>街狗是印尼峇里島村子裡的狗，用自動相機拍的。AI 沒練過這個來源，成績就掉下來。收容所的照片很可能也會這樣。</p>
+    <p>街狗是印尼峇里島村子裡的狗，用自動相機拍的。AI 沒練過這個來源，成績就掉下來。</p>
     <div class="scroll"><table style="margin-bottom:20px"><thead><tr><th>30 隻裡找，前 5 名有牠</th><th>沒再訓練</th><th>我們的</th><th>模擬昏暗、籠條</th></tr></thead><tbody>
       <tr><td>示範的狗，60 隻</td><td>92%</td><td><b>100%</b></td><td>95%</td></tr>
       <tr><td>台北的貓，130 隻</td><td>79%</td><td><b>97%</b></td><td>93%</td></tr>
       <tr><td>沒練過的街狗，39 隻</td><td>82%</td><td><b>90%</b></td><td>83%</td></tr></tbody></table></div>
-    <p>「沒再訓練」是原本的 DINOv2-small。「模擬昏暗、籠條」是把入所那張隨機調暗、弄糊、畫上籠條或遮住一塊，是電腦做的，不是真的籠子照片。</p>
+    <p>「沒再訓練」是原本的 DINOv2-small。這張表是上面其他三組，不含桃園那組。「模擬昏暗、籠條」是把入所那張隨機調暗、弄糊、畫上籠條或遮住一塊，是電腦做的，不是真的籠子照片。</p>
     <details class="more"><summary><h3>為什麼有時列 5 份，有時列 10 份</h3></summary>
       <p>名單越長越容易漏。所以 30 份以內列 5 份，超過 30 份就列 10 份。真實的名單沒有很長：高雄市協尋網最近 90 天，貓狗走失共 28 筆；農業部的寵物遺失啟事，最近 60 天、同一個縣市、同性別的，狗最多 15 份，貓最多 24 份。原型會先比最近半年走失的，也可以在「換個條件再比」取消。</p></details>
     <details class="more"><summary><h3>拿真實的協尋照片來試</h3></summary>
@@ -233,8 +246,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
       <li>第一組狗的考題和訓練照片來自同一個資料集，只是換成沒看過的狗和不同場景，成績偏高。</li>
       <li>貓的考題裡，很多照片可能是同一次拍的，成績也偏高。</li>
       <li>街狗那組是同一週拍的，多半還是同一台相機，背景相同會佔便宜。只有 7 隻被不同相機拍到，換了相機，30 隻裡找剩 79%。</li>
-      <li><b>收容所現場還沒有正式考過。</b>早期用沒有取得授權的收容所照片試過，當時明顯比較低。那批照片已經停用，不列數字，等拿到同意再考一次。</li>
-      <li><b>還沒有確認成功的真實案例。</b>2026/12/30 我們拿高雄市的公開資料試跑：收容所備註「協尋飼主」和 10 月以後進所的 39 隻貓狗，比對協尋網上 115 筆有照片的走失通報，只比最近半年。AI 標了 3 隻「很像」、2 隻「有點像」，還沒有向收容所查證，不能算找到。</li>
+      <li><b>「飼主照對收容所照」還考得不夠。</b>桃園那 62 隻，兩邊都是收容所拍的。飼主照那種，有晶片可以證實的只找到潭潭 1 隻：我們拿桃園 2024 到 2026 年的 2,861 筆進園紀錄，跟全國 1,037 筆走失啟事對晶片號碼，對上 2 隻，1 隻的照片不能比。</li>
+      <li><b>還沒有靠這個工具找到飼主的案例。</b>2026/12/30 我們拿高雄市的公開資料試跑：收容所備註「協尋飼主」和 10 月以後進所的 39 隻貓狗，比對協尋網上 115 筆有照片的走失通報，只比最近半年。AI 標了 3 隻「很像」、2 隻「有點像」，還沒有向收容所查證，不能算找到。</li>
       <li>同品種的狗，AI 分不太開。上面標「很像」的 3 隻都是長得像柴犬的狗。所以要靠飼主寫的特徵和資料，一項一項核對。</li>
       <li>自動檢查照片會漏，也會多標，所以自己放的照片，旁邊一直都有「照片有問題？」可以按。</li>
     </ul></details>
@@ -298,11 +311,13 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
     <tr><td>判斷照片有沒有橫躺</td><td>自己訓練的小分類器，用上面的貓照片和 YT-BB-Dog 訓練</td></tr>
     <tr><td>走失與收容的統計數字</td><td>農業部 2026「<a href="https://data.gov.tw/dataset/77682">寵物遺失啟事</a>」「<a href="https://data.gov.tw/dataset/85903">動物認領養</a>」「<a href="https://data.gov.tw/dataset/73396">全國公立動物收容所收容處理情形統計表（細項）</a>」。此開放資料依政府資料開放授權條款進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。條款：<a href="https://data.gov.tw/license">data.gov.tw/license</a></td></tr>
     <tr><td>高雄市的走失與拾獲登記</td><td>高雄市動物保護處<a href="https://livestock.kcg.gov.tw/PickupSearchC001120.aspx?appname=PickupSearchC001120">失蹤查詢、拾獲查詢</a>，依該網站的<a href="https://livestock.kcg.gov.tw/Others/ZiliaoKaifang.htm">資料開放宣告</a>使用。只拿來統計和測試，沒有放上照片，也沒有保存姓名和電話</td></tr>
+    <tr><td>桃園的收容所照片（考試，和潭潭的入園照）</td><td>桃園市動物保護教育園區<a href="https://taw.tycg.gov.tw/X16_FResults.aspx">歷年入園犬貓</a>，2026/12/31 讀取，依桃園市政府的<a href="https://www.tycg.gov.tw/cp.aspx?n=5847&amp;s=1314">政府網站資料開放宣告</a>（政府資料開放授權條款第 1 版）使用。只放上潭潭這一張，有縮小；晶片號碼只用來核對，沒有保存。桃園市政府沒有參與或認可這個作品</td></tr>
+    <tr><td>潭潭的飼主照</td><td>農業部 2026「<a href="https://data.gov.tw/dataset/77682">寵物遺失啟事</a>」，政府資料開放授權條款第 1 版，有裁切和縮小。沒有保存飼主的姓名、電話和晶片號碼</td></tr>
     <tr><td>臺中市的入所資料</td><td>臺中市動物保護防疫處<a href="https://www.animal.taichung.gov.tw/1521448/1521481/1521494">公告</a></td></tr>
     <tr><td>算距離用的各區中心點</td><td>內政部國土測繪中心「<a href="https://data.gov.tw/dataset/7441">鄉鎮市區界線(TWD97經緯度)</a>」，政府資料開放授權條款第 1 版，取自 taiwan-atlas 2021.9.20（MIT），中心點由我們計算</td></tr>
     <tr><td>字型</td><td>Noto Sans TC，SIL OFL 1.1</td></tr>
   </tbody></table></div>
-  <div class="prose" style="margin-top:20px"><p>這個原型的程式、模型訓練與文字主要由 AI（Claude）製作，題目方向與取捨由參賽者決定。貓的照片出自公開授權的資料集，作者說明大多拍自雙北的收容所；除此之外，沒有放任何收容所或飼主的照片。</p><p>你上傳的照片在自己的瀏覽器裡計算，不會存起來，也不會傳出去。</p></div>
+  <div class="prose" style="margin-top:20px"><p>這個原型的程式、模型訓練與文字主要由 AI（Claude）製作，題目方向與取捨由參賽者決定。貓的照片出自公開授權的資料集，作者說明大多拍自雙北的收容所；另外放了豹貓潭潭的兩張照片，出自政府開放資料，來源寫在上面。</p><p>你上傳的照片在自己的瀏覽器裡計算，不會存起來，也不會傳出去。</p></div>
 </div></div></section>
 
 </main>
