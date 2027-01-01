@@ -5,7 +5,7 @@
 import sys, os, shutil
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); out = sys.argv[1]
 shutil.rmtree(out, ignore_errors=True)
-shutil.copytree(here, out, ignore=lambda d, n: [x for x in n if x in (".git", ".nojekyll", "dev", "eval", "README.md", "test.html", "quiz.json", "find.bin") or x.startswith("reid-")])
+shutil.copytree(here, out, ignore=lambda d, n: [x for x in n if x in (".git", ".nojekyll", "dev", "eval", "README.md", "test.html", "quiz.json", "answer.html", "find.bin") or x.startswith(("reid-", "dog-"))])
 def swap(f, pairs):
     p = os.path.join(out, f); s = open(p, encoding="utf-8").read()
     for a, b in pairs: assert s.count(a) == 1, (f, s.count(a), a); s = s.replace(a, b)
