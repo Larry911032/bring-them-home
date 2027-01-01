@@ -7,7 +7,7 @@ async def main():
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         for w in(1,2):
             c=await b.new_context(viewport=dict(width=390,height=760),device_scale_factor=2);g=await c.new_page();g.on("pageerror",lambda e:print("ERR",e))
-            await g.goto("http://localhost:8123/test.html");await g.click(f"[data-p='{w}']");await g.wait_for_selector("#ready:not([hidden])",timeout=60000)
+            await g.goto(f"http://localhost:8123/test.html?p={w}");await g.click("#who");await g.wait_for_selector("#ready:not([hidden])",timeout=60000)
             for i in range(20):
                 if i==7:
                     await g.reload();print(await g.inner_text("#again"));await g.click("#again");await g.wait_for_selector("#ready:not([hidden])",timeout=60000)
@@ -17,6 +17,6 @@ async def main():
                 if w==1 and i in(0,5):await g.screenshot(path=f"/tmp/quiz_{i}.png")
                 if q['yes']:await g.click(f"[data-x='{q['yes']}']");await g.click("#pick")
                 else:await g.click("#none")
-            print("第",w,"位",(await g.inner_text("#res")).replace("\n"," "));raw=await g.input_value("#raw");print(raw.count("對"),"題對");await g.screenshot(path=f"/tmp/quiz_end{w}.png",full_page=True);await c.close()
+            print("第",w,"組",(await g.inner_text("#res")).replace("\n"," "));raw=await g.input_value("#raw");print(raw.count("對"),"題對");await g.screenshot(path=f"/tmp/quiz_end{w}.png",full_page=True);await c.close()
         await b.close()
 asyncio.run(main())

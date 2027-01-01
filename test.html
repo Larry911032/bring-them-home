@@ -27,10 +27,9 @@ table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;pa
   <h1>你能不能認出是同一隻？</h1>
   <p>共 20 題，大約 5 到 10 分鐘。每一題上面是收容所新進的一隻，下面是走失通報的照片。</p>
   <ul><li>找到同一隻就點牠，再按「選這隻」。</li><li>有些題目裡<b>根本沒有牠</b>，就按「都不是」。</li><li>一半的題目要自己看全部的照片（約 30 張），一半是 AI 先挑出 5 張。</li><li>照平常的速度看，不用趕。中途可以休息，按「下一題」之後才會開始計時。</li></ul>
-  <h2>你是第幾位？</h2>
-  <div class="row" id="who"><button data-p="1" aria-label="第 1 位">1</button><button data-p="2" aria-label="第 2 位">2</button><button data-p="3" aria-label="第 3 位">3</button><button data-p="4" aria-label="第 4 位">4</button></div>
+  <button id="who" class="go" style="width:100%">開始</button>
   <button id="again" class="go" style="width:100%;margin-top:14px" hidden></button>
-  <p class="soft" style="margin-top:16px">不會記錄你的名字，結果只留在這支手機或電腦上，由你自己決定要不要複製出去。照片是公開授權的資料集。</p>
+  <p class="soft" style="margin-top:16px">不會記錄你的名字，結果只留在這支手機或電腦上，由你自己決定要不要給別人看。照片是公開授權的資料集。</p>
 </section>
 <section id="ready" hidden><h1 id="r-h"></h1><p id="r-p"></p><button class="go" id="next" style="width:100%">下一題</button></section>
 <section id="play" hidden>
@@ -39,7 +38,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;pa
   <div class="row dock"><button id="none">都不是</button><button id="pick" class="go" disabled>選這隻</button></div>
 </section>
 <section id="end" hidden><h1>做完了，謝謝你</h1><table><thead><tr><th></th><th>答對</th><th>每題平均</th></tr></thead><tbody id="res"></tbody></table>
-  <p>請按「複製結果」，傳給找你來的人。</p><button class="go" id="copy" style="width:100%">複製結果</button><p id="cp" role="status"></p><textarea id="raw" readonly aria-label="結果"></textarea></section>
+  <p>願意分享的話，按「複製結果」，貼到留言或傳給找你來的人。分享的結果會不記名，可能寫進大學生比賽的簡報。</p><button class="go" id="copy" style="width:100%">複製結果</button><p id="cp" role="status"></p><textarea id="raw" readonly aria-label="結果"></textarea></section>
 <p id="err" role="status"></p>
 </main>
 <script>
@@ -51,8 +50,8 @@ const load = (async () => { const [q, p] = await Promise.all(["quiz.json", "phot
 load.catch(() => $("err").textContent = "照片沒有載入，請重新整理。");
 const KEY = "bth-quiz", save = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch { } };
 let old = null; try { old = JSON.parse(localStorage.getItem(KEY)); } catch { }
-if (old && old.out?.length) { $("again").hidden = false; $("again").textContent = old.out.length < 20 ? `接著做第 ${old.who} 位的第 ${old.out.length + 1} 題` : `看第 ${old.who} 位的結果`; $("again").onclick = () => start(old.who, old.out); }
-$("who").onclick = e => { const b = e.target.closest("[data-p]"); if (b) start(+b.dataset.p, []); };
+if (old && old.out?.length) { $("again").hidden = false; $("again").textContent = old.out.length < 20 ? `接著做第 ${old.out.length + 1} 題` : "看上次的結果"; $("again").onclick = () => start(old.who, old.out); }
+$("who").onclick = () => start(+new URLSearchParams(location.search).get("p") || (Math.random() < .5 ? 1 : 2), []);   // 隨機分兩組，兩組的看法相反；?p=1 或 2 可以指定
 const start = async (w, o) => {
   who = w; out = o; n = o.length; $("err").textContent = "正在準備照片"; await load; $("err").textContent = "";
   const [A, B] = sets, me = who % 2 ? "all" : "ai", yo = who % 2 ? "ai" : "all", a = A.map(q => ({ ...q, m: me })), b2 = B.map(q => ({ ...q, m: yo })); list = [];
@@ -71,7 +70,7 @@ $("none").onclick = () => done(null); $("pick").onclick = () => sel && done(sel)
 function end() {
   $("no").textContent = ""; const sum = m => { const o = out.filter(x => x.m === m); return [o.filter(x => x.ok).length, o.length, o.reduce((a, x) => a + x.s, 0) / o.length]; };
   $("res").innerHTML = [["all", "自己看全部（約 30 張）"], ["ai", "AI 先挑 5 張"]].map(([m, t]) => { const [a, b, s] = sum(m); return `<tr><td>${t}</td><td class="n">${a} / ${b}</td><td class="n">${s.toFixed(1)} 秒</td></tr>`; }).join("");
-  $("raw").value = `帶牠回家小測驗，第 ${who} 位\n` + out.map((o, i) => `${i + 1},${o.m === "all" ? "全部" : "AI5張"},${o.sp},${o.q},${o.has ? "有牠" : "沒有牠"},${o.ok ? "對" : o.none ? "漏掉" : "選錯"},${o.s}`).join("\n"); show("end");
+  $("raw").value = `帶牠回家小測驗，${who % 2 ? "A" : "B"} 組\n` + out.map((o, i) => `${i + 1},${o.m === "all" ? "全部" : "AI5張"},${o.sp},${o.q},${o.has ? "有牠" : "沒有牠"},${o.ok ? "對" : o.none ? "漏掉" : "選錯"},${o.s}`).join("\n"); show("end");
 }
 $("copy").onclick = () => navigator.clipboard.writeText($("raw").value).then(() => $("cp").textContent = "已複製。", () => { $("raw").select(); $("cp").textContent = "請長按下面的文字，再按複製。"; });
 }
