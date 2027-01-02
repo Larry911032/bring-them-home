@@ -211,8 +211,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
     <p>30 隻裡找：狗 40 隻是 94%（可能範圍 87% 到 99%），貓 22 隻是 91%（81% 到 98%）。只看第 1 名就是牠的，是 67%。</p>
     <p><b>限制：</b>這是收容所照片對收容所照片，不是飼主拍的。只有 62 隻，範圍很寬。小時候進園、長大又進園的，還有剃毛前後的，最容易認錯。</p></div>
   <h3 style="margin-top:36px">飼主照對收容所照，1 個真實案例</h3>
-  <div class="case"><figure><img src="case-owner.jpg" width="600" height="794" alt="飼主拍的豹貓，坐在家裡的磁磚地上抬頭看"><figcaption>飼主拍的，放在走失啟事上</figcaption></figure><figure><img src="case-shelter.jpg" width="900" height="675" alt="同一隻豹貓，坐在收容所的不鏽鋼籠裡"><figcaption>收容所拍的，2026/10/13 進園</figcaption></figure></div>
-  <div class="prose"><p>豹貓潭潭，2026/10/13 走失，同一天進了桃園的園區。晶片號碼證實是同一隻。走失之後進園的 79 隻貓裡，AI 把牠排第 1。</p>
+  <div class="case"><figure><img src="case-owner.jpg" width="600" height="794" alt="飼主拍的豹貓，坐在家裡的磁磚地上抬頭看"><figcaption>飼主拍的，放在走失啟事上</figcaption></figure><figure><img src="case-shelter.jpg" width="900" height="675" alt="同一隻豹貓，坐在收容所的不鏽鋼籠裡"><figcaption>收容所拍的</figcaption></figure></div>
+  <div class="prose"><p>一隻豹貓，走失當天就進了桃園的園區。晶片號碼證實是同一隻。走失之後進園的 79 隻貓裡，AI 把牠排第 1。</p>
     <p><b>這不是我們幫牠找到家。</b>牠有晶片，園區本來就知道牠有飼主。只有 1 隻，不能算準確率。跟全國 180 隻貓比時，這個輕量版把牠排第 3；標籤也只會寫「不太像」，要看排名才找得到。另外有 1 隻狗也對上晶片，但收容時是小狗，飼主的照片又沒拍到臉，不能比。</p></div>
   <h2 style="margin-top:48px">其他三組考題</h2>
   <div class="two">
@@ -246,7 +246,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
       <li>第一組狗的考題和訓練照片來自同一個資料集，只是換成沒看過的狗和不同場景，成績偏高。</li>
       <li>貓的考題裡，很多照片可能是同一次拍的，成績也偏高。</li>
       <li>街狗那組是同一週拍的，多半還是同一台相機，背景相同會佔便宜。只有 7 隻被不同相機拍到，換了相機，30 隻裡找剩 79%。</li>
-      <li><b>「飼主照對收容所照」還考得不夠。</b>桃園那 62 隻，兩邊都是收容所拍的。飼主照那種，有晶片可以證實的只找到潭潭 1 隻：我們拿桃園 2024 到 2026 年的 2,861 筆進園紀錄，跟全國 1,037 筆走失啟事對晶片號碼，對上 2 隻，1 隻的照片不能比。</li>
+      <li><b>「飼主照對收容所照」還考得不夠。</b>桃園那 62 隻，兩邊都是收容所拍的。飼主照那種，有晶片可以證實的只找到上面那 1 隻豹貓：我們拿桃園 2024 到 2026 年的 2,861 筆進園紀錄，跟全國 1,037 筆走失啟事對晶片號碼，對上 2 隻，1 隻的照片不能比。</li>
       <li><b>還沒有靠這個工具找到飼主的案例。</b>2026/12/30 我們拿高雄市的公開資料試跑：收容所備註「協尋飼主」和 10 月以後進所的 39 隻貓狗，比對協尋網上 115 筆有照片的走失通報，只比最近半年。AI 標了 3 隻「很像」、2 隻「有點像」，還沒有向收容所查證，不能算找到。</li>
       <li>同品種的狗，AI 分不太開。上面標「很像」的 3 隻都是長得像柴犬的狗。所以要靠飼主寫的特徵和資料，一項一項核對。</li>
       <li>自動檢查照片會漏，也會多標，所以自己放的照片，旁邊一直都有「照片有問題？」可以按。</li>
@@ -311,13 +311,13 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12p
     <tr><td>判斷照片有沒有橫躺</td><td>自己訓練的小分類器，用上面的貓照片和 YT-BB-Dog 訓練</td></tr>
     <tr><td>走失與收容的統計數字</td><td>農業部 2026「<a href="https://data.gov.tw/dataset/77682">寵物遺失啟事</a>」「<a href="https://data.gov.tw/dataset/85903">動物認領養</a>」「<a href="https://data.gov.tw/dataset/73396">全國公立動物收容所收容處理情形統計表（細項）</a>」。此開放資料依政府資料開放授權條款進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。條款：<a href="https://data.gov.tw/license">data.gov.tw/license</a></td></tr>
     <tr><td>高雄市的走失與拾獲登記</td><td>高雄市動物保護處<a href="https://livestock.kcg.gov.tw/PickupSearchC001120.aspx?appname=PickupSearchC001120">失蹤查詢、拾獲查詢</a>，依該網站的<a href="https://livestock.kcg.gov.tw/Others/ZiliaoKaifang.htm">資料開放宣告</a>使用。只拿來統計和測試，沒有放上照片，也沒有保存姓名和電話</td></tr>
-    <tr><td>桃園的收容所照片（考試，和潭潭的入園照）</td><td>桃園市動物保護教育園區<a href="https://taw.tycg.gov.tw/X16_FResults.aspx">歷年入園犬貓</a>，2026/12/31 讀取，依桃園市政府的<a href="https://www.tycg.gov.tw/cp.aspx?n=5847&amp;s=1314">政府網站資料開放宣告</a>（政府資料開放授權條款第 1 版）使用。只放上潭潭這一張，有縮小；晶片號碼只用來核對，沒有保存。桃園市政府沒有參與或認可這個作品</td></tr>
-    <tr><td>潭潭的飼主照</td><td>農業部 2026「<a href="https://data.gov.tw/dataset/77682">寵物遺失啟事</a>」，政府資料開放授權條款第 1 版，有裁切和縮小。沒有保存飼主的姓名、電話和晶片號碼</td></tr>
+    <tr><td>桃園的收容所照片（考試，和豹貓的入園照）</td><td>桃園市動物保護教育園區<a href="https://taw.tycg.gov.tw/X16_FResults.aspx">歷年入園犬貓</a>，2026/12/31 讀取，依桃園市政府的<a href="https://www.tycg.gov.tw/cp.aspx?n=5847&amp;s=1314">政府網站資料開放宣告</a>（政府資料開放授權條款第 1 版）使用。只放上豹貓這一張，有縮小；晶片號碼只用來核對，沒有保存。桃園市政府沒有參與或認可這個作品</td></tr>
+    <tr><td>豹貓的飼主照</td><td>農業部 2026「<a href="https://data.gov.tw/dataset/77682">寵物遺失啟事</a>」，政府資料開放授權條款第 1 版，有裁切和縮小。沒有蒐集飼主的姓名和電話；晶片號碼只在瀏覽器裡轉成雜湊核對，沒有保存</td></tr>
     <tr><td>臺中市的入所資料</td><td>臺中市動物保護防疫處<a href="https://www.animal.taichung.gov.tw/1521448/1521481/1521494">公告</a></td></tr>
     <tr><td>算距離用的各區中心點</td><td>內政部國土測繪中心「<a href="https://data.gov.tw/dataset/7441">鄉鎮市區界線(TWD97經緯度)</a>」，政府資料開放授權條款第 1 版，取自 taiwan-atlas 2021.9.20（MIT），中心點由我們計算</td></tr>
     <tr><td>字型</td><td>Noto Sans TC，SIL OFL 1.1</td></tr>
   </tbody></table></div>
-  <div class="prose" style="margin-top:20px"><p>這個原型的程式、模型訓練與文字主要由 AI（Claude）製作，題目方向與取捨由參賽者決定。貓的照片出自公開授權的資料集，作者說明大多拍自雙北的收容所；另外放了豹貓潭潭的兩張照片，出自政府開放資料，來源寫在上面。</p><p>你上傳的照片在自己的瀏覽器裡計算，不會存起來，也不會傳出去。</p></div>
+  <div class="prose" style="margin-top:20px"><p>這個原型的程式、模型訓練與文字主要由 AI（Claude）製作，題目方向與取捨由參賽者決定。貓的照片出自公開授權的資料集，作者說明大多拍自雙北的收容所；另外放了一隻豹貓的兩張照片，出自政府開放資料，來源寫在上面。</p><p>你上傳的照片在自己的瀏覽器裡計算，不會存起來，也不會傳出去。</p></div>
 </div></div></section>
 
 </main>

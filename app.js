@@ -298,7 +298,11 @@ $("none").onclick = () => { S.done[cur] = { st: "none" }; drawOne(); scrollTo(0,
 $("duo").onclick = e => { const b = e.target.closest("[data-t]"); if (b) { shot = +b.dataset.t; drawCheck(); $("duo").querySelector(`[data-t="${shot}"]`)?.focus({ preventScroll: true }); } };
 $("feats").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; const m = S.seen[cur + pick] ||= {}, { f, k } = b.dataset; m[f] === k ? delete m[f] : m[f] = k; drawCheck(); $("feats").querySelector(`[data-f="${f}"][data-k="${k}"]`)?.focus({ preventScroll: true }); };
 $("no").onclick = () => { S.no[cur + pick] = 1; to(`shelter/${cur}`); };
-$("yes").onclick = () => { delete S.no[cur + pick]; to(`shelter/${cur}/${pick}/contact`); };
+$("yes").onclick = () => {
+  const F = by(pick).feat || [], mk = S.seen[cur + pick] || {}, left = F.filter((_, i) => !mk[i]).length;   // 特徵沒看完，不能進到聯絡
+  if (left) { $("feat-p").innerHTML = `<b class="n">還有 ${left} 項沒按。看完再決定，看不清楚就按「看不清」。</b>`; $("feat-p").scrollIntoView({ block: "center" }); return; }
+  delete S.no[cur + pick]; to(`shelter/${cur}/${pick}/contact`);
+};
 $("ask").onclick = ask;
 $("msg").oninput = e => { (S.msg ||= {})[cur + pick] = e.target.value; tall(); };
 $("sent").onclick = () => { S.done[cur] = { st: "sent", report: pick }; to(`shelter/${cur}`); };

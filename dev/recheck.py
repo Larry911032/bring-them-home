@@ -18,6 +18,8 @@ async def main():
         await reg("#sample");await snap("own");await g.click("#own-later a");await g.wait_for_timeout(300);await groups();await snap("list")
         await g.click("#groups .again .item");await g.wait_for_timeout(300);print(await T("#verdict"),"|",await T("#why"),"|",(await T("#me")).replace("\n"," "));await snap("one")
         await g.click(".poster.lead");await g.wait_for_timeout(300);print(await T("#cmp-h"),"|",(await T("#facts")).replace("\n"," "),"|",await T("#yes"),"|",await T("#feats"));await snap("check")
+        await g.click("#yes");print("沒按特徵就按可能是牠：",await T("#feat-p"),"|",await g.evaluate("location.hash"))
+        for i in range(await g.locator("#feats li").count()):await g.click(f"[data-f='{i}'][data-k=y]")
         await g.click("#yes");await g.wait_for_timeout(200);print((await g.input_value("#msg")).replace("\n"," ")[:120]);await g.click("#sent");await g.wait_for_timeout(200);print(await T("#verdict"));await g.goto(U+"#shelter");await g.wait_for_timeout(200);await groups()
         await reg("#sample-cat");await g.goto(U+"#shelter");await g.wait_for_timeout(200);await groups()
         await g.goto(U+"#shelter/n1");await g.wait_for_timeout(200);await g.click("#none");await g.wait_for_timeout(200);print("n1",await T("#verdict"),"|",await T("#why"));await g.goto(U+"#shelter");await g.wait_for_timeout(200);await groups()
